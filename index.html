@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -12,7 +13,6 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <!-- Kreatív egyedi lila kristály-tárca SVG favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234c1d95'/%3E%3Cstop offset='50%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 10L50 24L44 48H20L14 24L32 10Z' fill='rgba(255,255,255,0.2)' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M14 24H50M32 10L24 24L32 48L40 24L32 10Z' stroke='%23f3e8ff' stroke-width='2' fill='none'/%3E%3Ccircle cx='44' cy='42' r='10' fill='%23fde047' stroke='%234c1d95' stroke-width='2'/%3E%3Ctext x='44' y='46' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='11' fill='%234c1d95'%3EFt%3C/text%3E%3C/svg%3E" />
 
   <script defer src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
@@ -80,11 +80,11 @@
     }
 
     body.privacy-blur .money-val,
-    body.privacy-blur input[type="number"] {
+    body.privacy-blur .inp-num {
       filter: blur(6px);
       transition: filter 0.2s;
     }
-    body.privacy-blur input[type="number"]:focus {
+    body.privacy-blur .inp-num:focus {
       filter: none;
     }
 
@@ -394,7 +394,7 @@
 
     .main-grid {
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 385px 1fr;
       gap: 18px;
       align-items: start;
     }
@@ -458,6 +458,35 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .num-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+    .num-wrap .inp {
+      flex: 1;
+      min-width: 0;
+    }
+    .calc-trigger {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--primary);
+      border-radius: 8px;
+      width: 30px;
+      height: 31px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .calc-trigger:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
     .income-list {
       display: flex;
       flex-direction: column;
@@ -465,7 +494,7 @@
     }
     .income-row {
       display: grid;
-      grid-template-columns: 1fr 115px auto;
+      grid-template-columns: 1fr 140px auto;
       gap: 6px;
       align-items: center;
       background: var(--card-soft);
@@ -653,6 +682,10 @@
       text-align: right;
       font-weight: 800;
       font-size: 0.88rem;
+      height: 31px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
     }
 
     .sub-progress {
@@ -696,7 +729,7 @@
     }
     .tx-add {
       display: grid;
-      grid-template-columns: 1fr 95px auto;
+      grid-template-columns: 1fr 130px auto;
       gap: 6px;
       margin-top: 6px;
     }
@@ -748,6 +781,68 @@
       margin-bottom: 12px;
     }
 
+    .calc-modal {
+      max-width: 340px;
+      padding: 16px;
+    }
+    .calc-screen {
+      background: var(--card-soft);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: right;
+      margin-bottom: 12px;
+    }
+    .calc-expr {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      min-height: 24px;
+      word-break: break-all;
+    }
+    .calc-preview {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .calc-key {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 1.12rem;
+      font-weight: 700;
+      border-radius: 12px;
+      height: 48px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .calc-key:active { transform: scale(0.95); }
+    .calc-key.op {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: var(--border-strong);
+    }
+    body.dark .calc-key.op { color: #e9d5ff; }
+    .calc-key.eq {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+    }
+    .calc-key.clear {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: transparent;
+    }
+
     .toast-wrap {
       position: fixed;
       bottom: 18px;
@@ -784,7 +879,7 @@
       .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
       .kpi-value { font-size: 1.1rem; }
       .sub-grid { grid-template-columns: 1fr; gap: 6px; }
-      .income-row { grid-template-columns: 1fr 100px auto; }
+      .income-row { grid-template-columns: 1fr 130px auto; }
       .btn-text-hide { display: none; }
       .topbar-inner { gap: 8px; }
     }
@@ -811,7 +906,7 @@
         </svg>
         <div>
           <h1>LilaTár</h1>
-          <small>Ametiszt Kiadáskezelő</small>
+          <small>Ametiszt Kiadáskezelő • v2.2</small>
         </div>
       </div>
 
@@ -823,7 +918,8 @@
       </div>
 
       <div class="actions-bar">
-        <button id="installAppBtn" class="btn btn-primary" style="display:none;" onclick="installPwa()">📲 Telepítés</button>
+        <button class="btn btn-primary" onclick="openQuickExpenseModal()" title="Gyors kiadás rögzítése">⚡ <span class="btn-text-hide">Gyors kiadás</span></button>
+        <button id="installAppBtn" class="btn" style="display:none;" onclick="installPwa()">📲 Telepítés</button>
         <button id="undoBtn" class="btn" onclick="undo()" disabled title="Utolsó művelet visszavonása (Ctrl+Z)">
           ↩️ <span class="btn-text-hide">Vissza</span>
           <span id="undoCount" class="badge-count" style="display:none;">0</span>
@@ -910,6 +1006,76 @@
       </section>
     </div>
   </main>
+
+  <div id="calcModal" class="modal-backdrop" style="z-index:150;">
+    <div class="modal calc-modal">
+      <div class="modal-head" style="margin-bottom:10px; padding-bottom:8px;">
+        <h2 id="calcTitle" style="font-size:1rem;">🧮 Számológép</h2>
+        <button class="btn btn-icon btn-ghost" onclick="closeModal('calcModal')">✕</button>
+      </div>
+      <div class="calc-screen">
+        <div id="calcExpr" class="calc-expr">0</div>
+        <div id="calcPreview" class="calc-preview">= 0 Ft</div>
+      </div>
+      <div class="calc-grid">
+        <button class="calc-key clear" onclick="calcClear()">C</button>
+        <button class="calc-key op" onclick="calcBack()">⌫</button>
+        <button class="calc-key op" onclick="calcPress('/')">÷</button>
+        <button class="calc-key op" onclick="calcPress('*')">×</button>
+
+        <button class="calc-key" onclick="calcPress('7')">7</button>
+        <button class="calc-key" onclick="calcPress('8')">8</button>
+        <button class="calc-key" onclick="calcPress('9')">9</button>
+        <button class="calc-key op" onclick="calcPress('-')">−</button>
+
+        <button class="calc-key" onclick="calcPress('4')">4</button>
+        <button class="calc-key" onclick="calcPress('5')">5</button>
+        <button class="calc-key" onclick="calcPress('6')">6</button>
+        <button class="calc-key op" onclick="calcPress('+')">+</button>
+
+        <button class="calc-key" onclick="calcPress('1')">1</button>
+        <button class="calc-key" onclick="calcPress('2')">2</button>
+        <button class="calc-key" onclick="calcPress('3')">3</button>
+        <button class="calc-key eq" onclick="calcEquals()">=</button>
+
+        <button class="calc-key" onclick="calcPress('0')" style="grid-column: span 2;">0</button>
+        <button class="calc-key" onclick="calcPress('00')">00</button>
+        <button class="calc-key" onclick="calcPress('000')">000</button>
+      </div>
+      <button class="btn btn-primary" style="width:100%; margin-top:12px; padding:10px; font-size:0.95rem;" onclick="applyCalcResult()">✅ Beír a cellába</button>
+    </div>
+  </div>
+
+  <div id="quickExpModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>⚡ Gyors kiadás rögzítése</h2>
+        <button class="btn btn-icon btn-ghost" onclick="closeModal('quickExpModal')">✕</button>
+      </div>
+      <div id="quickNotifRawBox" class="info-box" style="display:none;"></div>
+      <div class="form-group">
+        <label class="field-label">Elköltött összeg (Ft)</label>
+        <div class="num-wrap">
+          <input id="qeAmount" class="inp inp-num" type="text" inputmode="decimal" placeholder="pl. 12450 vagy 4500+3200" style="font-size:1.1rem;"
+            onkeydown="if(event.key==='Enter') this.blur();"
+            onblur="if(this.value.trim()) this.value = safeEvalMath(this.value);" />
+          <button class="calc-trigger" type="button" onclick="openCalcInput('qeAmount','Gyors kiadás')" title="Számológép">🧮</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Bolt / Megjegyzés</label>
+        <input id="qeNote" class="inp" type="text" placeholder="pl. Lidl, MOL, Rossmann..." />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Melyik alkategóriába könyveljük?</label>
+        <select id="qeTargetSub" class="inp"></select>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn" onclick="closeModal('quickExpModal')">Mégse</button>
+        <button class="btn btn-primary" onclick="confirmQuickExpense()">✅ Rögzítés és Szinkron</button>
+      </div>
+    </div>
+  </div>
 
   <div id="newMonthModal" class="modal-backdrop">
     <div class="modal">
@@ -1012,6 +1178,7 @@
   <script>
     const STORAGE_KEY = 'lilatar_budget_v1';
     const CLOUD_CFG_KEY = 'lilatar_cloud_cfg_v1';
+    const LAST_SUB_KEY = 'lilatar_last_sub_v1';
     const MAX_UNDO = 30;
     const SHADES = ['#4c1d95', '#6d28d9', '#7c3aed', '#8b5cf6', '#a855f7', '#c084fc', '#d946ef', '#ec4899'];
 
@@ -1024,6 +1191,11 @@
     let autoUploadTimer = null;
     let isSyncingNow = false;
     let deferredInstallPrompt = null;
+    let pendingQuickExpense = null;
+
+    let calcTarget = null;
+    let calcExprStr = '0';
+    let calcInitialReplace = true;
 
     if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
       window.addEventListener('load', () => {
@@ -1081,6 +1253,160 @@
     function currentMonthKey() {
       const d = new Date();
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function safeEvalMath(str) {
+      const cleaned = String(str || '')
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/−/g, '-')
+        .replace(/,/g, '.')
+        .replace(/\s+/g, '');
+      if (!cleaned) return 0;
+      if (!/^[0-9+\-*/().]+$/.test(cleaned)) {
+        const num = parseFloat(cleaned.replace(/[^0-9.-]/g, ''));
+        return Number.isFinite(num) ? Math.max(0, Math.round(num)) : 0;
+      }
+      let pos = 0;
+      function parseExpr() {
+        let val = parseTerm();
+        while (pos < cleaned.length && (cleaned[pos] === '+' || cleaned[pos] === '-')) {
+          const op = cleaned[pos++];
+          const rhs = parseTerm();
+          val = op === '+' ? val + rhs : val - rhs;
+        }
+        return val;
+      }
+      function parseTerm() {
+        let val = parseFactor();
+        while (pos < cleaned.length && (cleaned[pos] === '*' || cleaned[pos] === '/')) {
+          const op = cleaned[pos++];
+          const rhs = parseFactor();
+          val = op === '*' ? val * rhs : (rhs !== 0 ? val / rhs : 0);
+        }
+        return val;
+      }
+      function parseFactor() {
+        if (cleaned[pos] === '+') { pos++; return parseFactor(); }
+        if (cleaned[pos] === '-') { pos++; return -parseFactor(); }
+        if (cleaned[pos] === '(') {
+          pos++;
+          const v = parseExpr();
+          if (cleaned[pos] === ')') pos++;
+          return v;
+        }
+        const start = pos;
+        while (pos < cleaned.length && /[0-9.]/.test(cleaned[pos])) pos++;
+        if (start === pos) return 0;
+        const n = parseFloat(cleaned.slice(start, pos));
+        return Number.isFinite(n) ? n : 0;
+      }
+      const res = parseExpr();
+      return Number.isFinite(res) ? Math.max(0, Math.round(res)) : 0;
+    }
+
+    function openCalcIncome(incId) {
+      const inc = getActiveMonth().incomes.find(i => i.id === incId);
+      openCalc({ type: 'income', id: incId, title: inc ? inc.name : 'Bevétel', init: inc ? inc.amount : 0 });
+    }
+
+    function openCalcSub(catId, subId, field) {
+      const sub = findSub(catId, subId);
+      const label = (sub ? sub.name : '') + (field === 'planned' ? ' (Tervezett)' : ' (Elköltve)');
+      openCalc({ type: 'sub', catId, subId, field, title: label, init: sub ? sub[field] : 0 });
+    }
+
+    function openCalcInput(elId, title) {
+      const el = document.getElementById(elId);
+      openCalc({ type: 'input', elId, title: title || 'Számológép', init: el ? safeEvalMath(el.value) : 0 });
+    }
+
+    function openCalc(target) {
+      calcTarget = target;
+      calcExprStr = String(target.init || 0);
+      calcInitialReplace = true;
+      document.getElementById('calcTitle').textContent = '🧮 ' + (target.title || 'Számológép');
+      updateCalcScreen();
+      document.getElementById('calcModal').classList.add('open');
+    }
+
+    function updateCalcScreen() {
+      const pretty = calcExprStr.replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' − ');
+      document.getElementById('calcExpr').textContent = pretty || '0';
+      document.getElementById('calcPreview').textContent = '= ' + formatFt(safeEvalMath(calcExprStr));
+    }
+
+    function calcPress(ch) {
+      const isOp = ['+', '-', '*', '/'].includes(ch);
+      if (calcInitialReplace) {
+        calcInitialReplace = false;
+        if (isOp) {
+          calcExprStr = (calcExprStr || '0') + ch;
+        } else {
+          calcExprStr = (ch === '00' || ch === '000') ? '0' : ch;
+        }
+      } else {
+        const last = calcExprStr.slice(-1);
+        if (isOp && ['+', '-', '*', '/'].includes(last)) {
+          calcExprStr = calcExprStr.slice(0, -1) + ch;
+        } else if (calcExprStr === '0' && !isOp) {
+          calcExprStr = (ch === '00' || ch === '000') ? '0' : ch;
+        } else {
+          calcExprStr += ch;
+        }
+      }
+      updateCalcScreen();
+    }
+
+    function calcClear() {
+      calcExprStr = '0';
+      calcInitialReplace = false;
+      updateCalcScreen();
+    }
+
+    function calcBack() {
+      calcInitialReplace = false;
+      calcExprStr = calcExprStr.length > 1 ? calcExprStr.slice(0, -1) : '0';
+      updateCalcScreen();
+    }
+
+    function calcEquals() {
+      calcExprStr = String(safeEvalMath(calcExprStr));
+      calcInitialReplace = true;
+      updateCalcScreen();
+    }
+
+    function applyCalcResult() {
+      const val = safeEvalMath(calcExprStr);
+      if (!calcTarget) return closeModal('calcModal');
+
+      if (calcTarget.type === 'income') {
+        const inc = getActiveMonth().incomes.find(i => i.id === calcTarget.id);
+        if (inc) {
+          pushUndo('Bevétel számológép módosítás');
+          inc.amount = val;
+          saveLocal(true);
+          renderIncomes();
+          refreshMetricsOnly();
+        }
+      } else if (calcTarget.type === 'sub') {
+        const sub = findSub(calcTarget.catId, calcTarget.subId);
+        if (sub) {
+          pushUndo('Összeg számológép módosítás');
+          const prevOver = sub.spent > sub.planned && sub.planned > 0;
+          sub[calcTarget.field] = val;
+          saveLocal(true);
+          renderCategories();
+          refreshMetricsOnly();
+          if (!prevOver && sub.spent > sub.planned && calcTarget.field === 'spent') {
+            toast(`⚠️ Kerettúllépés: ${sub.name} (${formatFt(sub.planned - sub.spent)})`, 'danger');
+          }
+        }
+      } else if (calcTarget.type === 'input') {
+        const el = document.getElementById(calcTarget.elId);
+        if (el) el.value = val;
+      }
+      closeModal('calcModal');
     }
 
     function createDefaultState(asUntouchedDemo = true) {
@@ -1165,6 +1491,137 @@
       } catch (e) {}
     }
 
+    function parseNotificationText(rawText) {
+      const cleanedRaw = String(rawText || '').replace(/\u00A0/g, ' ').trim();
+      const withoutCards = cleanedRaw.replace(/(?:[*•xX]{2,}\s*\d{4}|\d{4}\*{4}\d{4})/g, ' ');
+      let amount = 0;
+
+      const curMatch = withoutCards.match(/(?:(\d[\d\s.]*(?:[.,]\d{1,2})?)\s*(?:Ft|HUF)|(?:Ft|HUF)\s*(\d[\d\s.]*(?:[.,]\d{1,2})?))/i);
+      const numStr = curMatch ? (curMatch[1] || curMatch[2]) : null;
+      if (numStr) {
+        amount = normalizeHuNumber(numStr);
+      } else {
+        const fallback = withoutCards.match(/\b(\d{2,3}(?:[\s.]\d{3})+|\d{2,7})\b/);
+        if (fallback) amount = normalizeHuNumber(fallback[1]);
+      }
+
+      let note = cleanedRaw
+        .replace(/(?:[*•xX]{2,}\s*\d{4})/g, ' ')
+        .replace(/(?:Ft|HUF)\s*\d[\d\s.,]*/gi, ' ')
+        .replace(/\d[\d\s.,]*\s*(?:Ft|HUF)/gi, ' ')
+        .replace(/Google\s*(?:Wallet|Pay)/gi, ' ')
+        .replace(/(?:Sikeres\s*vásárlás|Kártyás\s*fizetés|Fizetés|fizetve\s*itt:?|összeget\s*itt:?|Tranzakció|Helyszín:?|Paid\s*at|Payment)/gi, ' ')
+        .replace(/^[•·:\-–—,\s]+|[•·:\-–—,\s]+$/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+
+      if (!note) note = 'Kártyás fizetés';
+      return { amount, note, raw: cleanedRaw };
+    }
+
+    function normalizeHuNumber(str) {
+      let s = String(str).trim().replace(/[.,]00$/, '');
+      s = s.replace(/\s+/g, '');
+      if (/\.\d{3}$/.test(s) || /\.\d{3}\./.test(s)) s = s.replace(/\./g, '');
+      if (/,\d{3}$/.test(s) || /,\d{3},/.test(s)) s = s.replace(/,/g, '');
+      s = s.replace(',', '.');
+      return Math.max(0, Math.round(Number(s) || 0));
+    }
+
+    function captureQuickParamsFromUrl() {
+      try {
+        const searchParams = new URLSearchParams(window.location.search);
+        const hashRaw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : '';
+        const hashParams = (!hashRaw.startsWith('cfg=') && hashRaw.includes('=')) ? new URLSearchParams(hashRaw) : new URLSearchParams();
+
+        const notif = searchParams.get('notif') || hashParams.get('notif');
+        const addAmt = searchParams.get('add') || hashParams.get('add');
+        const noteParam = searchParams.get('note') || hashParams.get('note');
+
+        if (notif) {
+          pendingQuickExpense = parseNotificationText(notif);
+          history.replaceState(null, '', window.location.pathname);
+        } else if (addAmt || noteParam) {
+          pendingQuickExpense = {
+            amount: Math.max(0, Math.round(Number(addAmt) || 0)),
+            note: (noteParam || '').trim() || 'Kártyás fizetés',
+            raw: ''
+          };
+          history.replaceState(null, '', window.location.pathname);
+        }
+      } catch (e) {}
+    }
+
+    function openQuickExpenseModal(prefill = null) {
+      const m = getActiveMonth();
+      const sel = document.getElementById('qeTargetSub');
+      const options = [];
+      let matchedSubVal = null;
+      const noteLower = ((prefill && prefill.note) || '').toLowerCase();
+
+      m.categories.forEach(c => {
+        c.subcategories.forEach(s => {
+          const val = `${c.id}::${s.id}`;
+          options.push(`<option value="${val}">${escapeHtml(c.name)} ➔ ${escapeHtml(s.name)} (Hátravan: ${formatFt(s.planned - s.spent)})</option>`);
+          if (!matchedSubVal && noteLower) {
+            const subMatch = s.name.toLowerCase().includes(noteLower) || (s.items || []).some(it => {
+              const n = (it.note || '').toLowerCase();
+              return n && (noteLower.includes(n) || n.includes(noteLower));
+            });
+            if (subMatch) matchedSubVal = val;
+          }
+        });
+      });
+
+      if (options.length === 0) {
+        return toast('Előbb hozz létre legalább egy kiadási kategóriát!', 'danger');
+      }
+      sel.innerHTML = options.join('');
+      const lastUsed = localStorage.getItem(LAST_SUB_KEY);
+      if (matchedSubVal) sel.value = matchedSubVal;
+      else if (lastUsed && sel.querySelector(`option[value="${lastUsed}"]`)) sel.value = lastUsed;
+
+      const rawBox = document.getElementById('quickNotifRawBox');
+      if (prefill && prefill.raw) {
+        rawBox.style.display = 'block';
+        rawBox.innerHTML = `📲 <strong>Értesítésből felismerve:</strong> ${escapeHtml(prefill.raw)}`;
+      } else {
+        rawBox.style.display = 'none';
+      }
+
+      document.getElementById('qeAmount').value = (prefill && prefill.amount > 0) ? prefill.amount : '';
+      document.getElementById('qeNote').value = (prefill && prefill.note) ? prefill.note : '';
+      document.getElementById('quickExpModal').classList.add('open');
+      setTimeout(() => document.getElementById(prefill && prefill.amount ? 'qeNote' : 'qeAmount').focus(), 100);
+    }
+
+    function confirmQuickExpense() {
+      const amount = safeEvalMath(document.getElementById('qeAmount').value);
+      if (amount <= 0) return toast('Adj meg 0-nál nagyobb összeget!', 'danger');
+      const note = document.getElementById('qeNote').value.trim() || 'Gyors kiadás';
+      const targetVal = document.getElementById('qeTargetSub').value;
+      const [catId, subId] = targetVal.split('::');
+      const sub = findSub(catId, subId);
+      if (!sub) return;
+
+      pushUndo('Gyors kiadás rögzítése');
+      localStorage.setItem(LAST_SUB_KEY, targetVal);
+      if (!Array.isArray(sub.items)) sub.items = [];
+      const day = String(new Date().getDate()).padStart(2, '0') + '.';
+      sub.items.push({ id: uid(), note, amount, date: day });
+      sub.spent = sub.items.reduce((acc, it) => acc + it.amount, 0);
+      openDrawers.add(sub.id);
+
+      saveLocal(true);
+      closeModal('quickExpModal');
+      renderCategories();
+      refreshMetricsOnly();
+      toast(`⚡ Rögzítve: ${note} (${formatFt(amount)})`, 'success');
+      if (sub.spent > sub.planned) {
+        setTimeout(() => toast(`⚠️ Kerettúllépés itt: ${sub.name}!`, 'danger'), 400);
+      }
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1223,7 +1680,7 @@
           if (!token) return;
           await uploadStateWithToken(token, false, true);
         } catch (e) {}
-      }, 2200);
+      }, 2000);
     }
 
     function cloneState() {
@@ -1340,10 +1797,14 @@
             onfocus="beginEdit('Bevétel átnevezése')"
             oninput="updateIncomeField('${inc.id}', 'name', this.value)"
             onblur="commitEdit()" placeholder="Bevétel neve..." />
-          <input class="inp inp-num" type="number" min="0" step="100" value="${inc.amount}"
-            onfocus="beginEdit('Bevétel összeg módosítása')"
-            oninput="updateIncomeField('${inc.id}', 'amount', this.value)"
-            onblur="commitEdit()" />
+          <div class="num-wrap">
+            <input class="inp inp-num" type="text" inputmode="decimal" value="${inc.amount}"
+              onfocus="beginEdit('Bevétel összeg módosítása')"
+              oninput="handleExprInput(this, val => updateIncomeField('${inc.id}', 'amount', val))"
+              onkeydown="if(event.key==='Enter') this.blur();"
+              onblur="finalizeExprInput(this, val => updateIncomeField('${inc.id}', 'amount', val)); commitEdit();" />
+            <button class="calc-trigger" type="button" onclick="openCalcIncome('${inc.id}')" title="Számológép">🧮</button>
+          </div>
           <div class="row-tools">
             <button class="btn btn-icon btn-ghost" onclick="moveIncome(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Fel">▲</button>
             <button class="btn btn-icon btn-ghost" onclick="moveIncome(${idx}, 1)" ${idx === m.incomes.length - 1 ? 'disabled' : ''} title="Le">▼</button>
@@ -1351,6 +1812,21 @@
           </div>
         </div>
       `).join('');
+    }
+
+    function handleExprInput(el, applyFn) {
+      const raw = el.value.trim();
+      if (!/[+\-*/×÷−()]/.test(raw)) {
+        applyFn(safeEvalMath(raw));
+      } else if (pendingSnapshot) {
+        pendingSnapshot.changed = true;
+      }
+    }
+
+    function finalizeExprInput(el, applyFn) {
+      const val = safeEvalMath(el.value);
+      el.value = val;
+      applyFn(val);
     }
 
     function updateIncomeField(id, field, val) {
@@ -1523,7 +1999,7 @@
       if (!sub) return;
       const noteInp = document.getElementById(`tx-note-${subId}`);
       const amtInp = document.getElementById(`tx-amt-${subId}`);
-      const amount = Math.max(0, Number(amtInp.value) || 0);
+      const amount = safeEvalMath(amtInp.value);
       if (amount <= 0) return toast('Adj meg 0-nál nagyobb összeget!', 'danger');
       pushUndo('Kiadási tétel rögzítése');
       if (!Array.isArray(sub.items)) sub.items = [];
@@ -1634,17 +2110,25 @@
                       <div class="sub-grid">
                         <div>
                           <label class="field-label">Tervezett keret (Ft)</label>
-                          <input class="inp inp-num" type="number" min="0" step="100" value="${sub.planned}"
-                            onfocus="beginEdit('Keret módosítása')"
-                            oninput="updateSubField('${cat.id}', '${sub.id}', 'planned', this.value)"
-                            onblur="commitEdit()" />
+                          <div class="num-wrap">
+                            <input class="inp inp-num" type="text" inputmode="decimal" value="${sub.planned}"
+                              onfocus="beginEdit('Keret módosítása')"
+                              oninput="handleExprInput(this, val => updateSubField('${cat.id}', '${sub.id}', 'planned', val))"
+                              onkeydown="if(event.key==='Enter') this.blur();"
+                              onblur="finalizeExprInput(this, val => updateSubField('${cat.id}', '${sub.id}', 'planned', val)); commitEdit();" />
+                            <button class="calc-trigger" type="button" onclick="openCalcSub('${cat.id}','${sub.id}','planned')" title="Számológép">🧮</button>
+                          </div>
                         </div>
                         <div>
                           <label class="field-label">Elköltve (Ft)</label>
-                          <input class="inp inp-num" type="number" min="0" step="100" value="${sub.spent}"
-                            onfocus="beginEdit('Kiadás összeg módosítása')"
-                            oninput="updateSubField('${cat.id}', '${sub.id}', 'spent', this.value)"
-                            onblur="commitEdit()" />
+                          <div class="num-wrap">
+                            <input class="inp inp-num" type="text" inputmode="decimal" value="${sub.spent}"
+                              onfocus="beginEdit('Kiadás összeg módosítása')"
+                              oninput="handleExprInput(this, val => updateSubField('${cat.id}', '${sub.id}', 'spent', val))"
+                              onkeydown="if(event.key==='Enter') this.blur();"
+                              onblur="finalizeExprInput(this, val => updateSubField('${cat.id}', '${sub.id}', 'spent', val)); commitEdit();" />
+                            <button class="calc-trigger" type="button" onclick="openCalcSub('${cat.id}','${sub.id}','spent')" title="Számológép">🧮</button>
+                          </div>
                         </div>
                         <div>
                           <label class="field-label">Hátralévő keret</label>
@@ -1680,7 +2164,11 @@
                           `).join('')}
                           <div class="tx-add">
                             <input id="tx-note-${sub.id}" class="inp" type="text" placeholder="Megjegyzés (pl. Lidl)..." />
-                            <input id="tx-amt-${sub.id}" class="inp inp-num" type="number" min="1" step="100" placeholder="Ft" />
+                            <div class="num-wrap">
+                              <input id="tx-amt-${sub.id}" class="inp inp-num" type="text" inputmode="decimal" placeholder="Ft"
+                                onkeydown="if(event.key==='Enter') addTxItem('${cat.id}', '${sub.id}');" />
+                              <button class="calc-trigger" type="button" onclick="openCalcInput('tx-amt-${sub.id}','Új tétel')" title="Számológép">🧮</button>
+                            </div>
                             <button class="btn btn-primary" onclick="addTxItem('${cat.id}', '${sub.id}')">+ Tétel</button>
                           </div>
                         </div>
@@ -2211,12 +2699,26 @@
     });
 
     applyConfigFromHash();
+    captureQuickParamsFromUrl();
     loadState();
     applyAppearance();
     renderAll();
 
     window.addEventListener('load', () => {
-      setTimeout(() => autoSync(true), 400);
+      if (pendingQuickExpense) {
+        toast('⏳ Gyors kiadás betöltése...');
+      }
+      setTimeout(async () => {
+        try {
+          await autoSync(true);
+        } finally {
+          if (pendingQuickExpense) {
+            const item = pendingQuickExpense;
+            pendingQuickExpense = null;
+            openQuickExpenseModal(item);
+          }
+        }
+      }, 300);
     });
 
     document.addEventListener('visibilitychange', () => {
@@ -2227,3 +2729,4 @@
   </script>
 </body>
 </html>
+```
