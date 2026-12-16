@@ -1,0 +1,25 @@
+{
+  "name": "LilaTár — Havi Kiadáskezelő",
+  "short_name": "LilaTár",
+  "description": "Havi bevétel- és kiadáskezelő OneDrive szinkronizálással",
+  "start_url": "/lilatar/",
+  "scope": "/lilatar/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#faf5ff",
+  "theme_color": "#6d28d9",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
