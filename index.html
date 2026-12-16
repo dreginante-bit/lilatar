@@ -11,7 +11,7 @@
   <!-- Kreatív egyedi lila kristály-tárca SVG favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234c1d95'/%3E%3Cstop offset='50%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 10L50 24L44 48H20L14 24L32 10Z' fill='rgba(255,255,255,0.2)' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M14 24H50M32 10L24 24L32 48L40 24L32 10Z' stroke='%23f3e8ff' stroke-width='2' fill='none'/%3E%3Ccircle cx='44' cy='42' r='10' fill='%23fde047' stroke='%234c1d95' stroke-width='2'/%3E%3Ctext x='44' y='46' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='11' fill='%234c1d95'%3EFt%3C/text%3E%3C/svg%3E" />
 
-  <!-- Microsoft MSAL.js v2 a OneDrive közvetlen felhő szinkronizáláshoz -->
+  <!-- Microsoft MSAL.js v2 a OneDrive automatikus felhő szinkronizáláshoz -->
   <script defer src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
 
   <style>
@@ -85,7 +85,6 @@
       filter: none;
     }
 
-    /* Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -171,7 +170,6 @@
       flex-wrap: wrap;
     }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -243,15 +241,35 @@
     }
     .sync-dot.synced { background: #10b981; box-shadow: 0 0 8px #10b981; }
     .sync-dot.dirty { background: #f59e0b; }
+    .sync-dot.syncing { background: #a855f7; animation: pulseSync 1s infinite; }
 
-    /* Container */
+    @keyframes pulseSync {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
     .container {
       max-width: 1280px;
       margin: 18px auto 0;
       padding: 0 14px;
     }
 
-    /* Alert Banner */
+    .relogin-banner {
+      display: none;
+      background: var(--primary-light);
+      border: 1.5px solid var(--primary);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+    }
+    .relogin-banner.visible { display: flex; }
+
     .alert-banner {
       display: none;
       background: var(--danger-bg);
@@ -281,7 +299,6 @@
       50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
     }
 
-    /* KPI Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -324,7 +341,6 @@
     .text-warn { color: var(--warn) !important; }
     .text-danger { color: var(--danger) !important; }
 
-    /* Visual breakdown bar */
     .breakdown-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -373,7 +389,6 @@
       border-radius: 50%;
     }
 
-    /* Main Grid */
     .main-grid {
       display: grid;
       grid-template-columns: 360px 1fr;
@@ -407,7 +422,6 @@
       gap: 8px;
     }
 
-    /* Inputs */
     .inp {
       border: 1px solid var(--border);
       background: var(--card-soft);
@@ -441,7 +455,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Income Rows */
     .income-list {
       display: flex;
       flex-direction: column;
@@ -473,7 +486,6 @@
       font-size: 1rem;
     }
 
-    /* Filter Pills */
     .filter-pills {
       display: flex;
       gap: 6px;
@@ -496,7 +508,6 @@
       border-color: var(--primary);
     }
 
-    /* Category Card */
     .cat-list {
       display: flex;
       flex-direction: column;
@@ -664,7 +675,6 @@
       font-size: 0.78rem;
     }
 
-    /* Itemized transactions drawer */
     .items-drawer {
       margin-top: 8px;
       padding-top: 8px;
@@ -688,7 +698,6 @@
       margin-top: 6px;
     }
 
-    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -705,7 +714,7 @@
       background: var(--card);
       border: 1px solid var(--border-strong);
       border-radius: 18px;
-      max-width: 540px;
+      max-width: 560px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -736,7 +745,6 @@
       margin-bottom: 12px;
     }
 
-    /* Toast */
     .toast-wrap {
       position: fixed;
       bottom: 18px;
@@ -765,7 +773,6 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
-    /* Responsive */
     @media (max-width: 960px) {
       .main-grid { grid-template-columns: 1fr; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -818,9 +825,9 @@
           ↩️ <span class="btn-text-hide">Vissza</span>
           <span id="undoCount" class="badge-count" style="display:none;">0</span>
         </button>
-        <button class="btn" onclick="openCloudModal()" title="Mentés és OneDrive szinkronizálás">
+        <button class="btn" onclick="openCloudModal()" title="Automatikus OneDrive szinkron és mentés">
           <span id="syncDot" class="sync-dot"></span>
-          ☁️ <span class="btn-text-hide">OneDrive / Mentés</span>
+          ☁️ <span id="syncBtnLabel" class="btn-text-hide">OneDrive</span>
         </button>
         <button class="btn btn-icon" onclick="togglePrivacy()" id="privacyBtn" title="Összegek elrejtése / mutatása">👁️</button>
         <button class="btn btn-icon" onclick="toggleTheme()" id="themeBtn" title="Sötét / Világos lila téma">🌙</button>
@@ -829,6 +836,12 @@
   </header>
 
   <main class="container">
+    <!-- Újra-bejelentkezés figyelmeztető, ha lejárt a OneDrive munkamenet -->
+    <div id="reloginBanner" class="relogin-banner">
+      <span>☁️ Az automatikus OneDrive szinkronizáláshoz kattints egyszer a bejelentkezésre ezen az eszközön:</span>
+      <button class="btn btn-primary" style="padding:5px 12px;" onclick="odLogin()">🔑 Kapcsolódás OneDrive-hoz</button>
+    </div>
+
     <!-- Túllépés Riasztási Sáv -->
     <div id="alertBanner" class="alert-banner" role="alert">
       <div class="alert-banner-title">⚠️ Figyelem! Kerettúllépés észlelve</div>
@@ -871,7 +884,6 @@
 
     <!-- Fő elrendezés: Bevételek + Kiadási kategóriák -->
     <div class="main-grid">
-      <!-- Bevételek panel -->
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">💜 Havi bevételek</h2>
@@ -884,7 +896,6 @@
         </div>
       </section>
 
-      <!-- Kiadási kategóriák panel -->
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">💎 Kiadási kategóriák</h2>
@@ -941,18 +952,18 @@
   <div id="cloudModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
-        <h2>☁️ OneDrive Felhő & Mentés</h2>
+        <h2>☁️ OneDrive Automatikus Szinkron</h2>
         <button class="btn btn-icon btn-ghost" onclick="closeModal('cloudModal')">✕</button>
       </div>
 
       <div id="fileProtocolWarn" class="info-box" style="display:none; background:var(--warn-bg); border-color:var(--warn);">
-        <strong>Tesztüzem tipp:</strong> Jelenleg közvetlen fájlként (<code>file://</code>) nyitottad meg az oldalt. A Microsoft OneDrive felhő bejelentkezéshez <code>http://localhost</code> vagy HTTPS webcím szükséges. Addig is az alábbi <strong>„Helyi fájl / OneDrive mappa mentés”</strong> gombbal azonnal tudsz menteni a gépeden lévő OneDrive mappába!
+        <strong>Tesztüzem tipp:</strong> Jelenleg közvetlen fájlként (<code>file://</code>) nyitottad meg az oldalt. A felhő szinkronizáláshoz a GitHub Pages vagy <code>http://localhost</code> webcímedet használd!
       </div>
 
       <div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
-        <div style="font-weight:800; margin-bottom:8px;">1. Közvetlen OneDrive Felhő Szinkron (Mobil + PC)</div>
+        <div style="font-weight:800; margin-bottom:8px;">1. Közvetlen OneDrive Felhő (Mobil + PC)</div>
         <div class="form-group">
-          <label class="field-label">Azure Alkalmazás Client ID (App Registration)</label>
+          <label class="field-label">Azure Alkalmazás Client ID</label>
           <input type="text" id="odClientId" class="inp" placeholder="pl. xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" onchange="saveCloudSettings()" />
         </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
@@ -965,17 +976,25 @@
             <input type="text" id="odFile" class="inp" placeholder="lilatar-adatok.json" onchange="saveCloudSettings()" />
           </div>
         </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="odAutoSync" checked onchange="saveCloudSettings()" />
+            🔄 Automatikus szinkron (megnyitáskor automatikusan betölti a legfrissebbet, módosításnál magától ment)
+          </label>
+        </div>
         <div id="odStatus" style="font-size:0.8rem; color:var(--text-subtle); margin-bottom:10px;">Állapot: Nincs bejelentkezve</div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <button class="btn btn-primary" onclick="odLogin()">🔑 Microsoft bejelentkezés</button>
-          <button class="btn" onclick="odUpload(false)">⬆️ Mentés OneDrive-ra</button>
-          <button class="btn" onclick="odDownload()">⬇️ Betöltés OneDrive-ról</button>
+          <button class="btn" onclick="autoSync(false)">🔄 Szinkron most</button>
+          <button class="btn" onclick="odUpload(false)">⬆️ Feltöltés</button>
+          <button class="btn" onclick="odDownload()">⬇️ Kényszerített betöltés</button>
           <button class="btn" onclick="odUpload(true)">📸 Dátumozott mentés</button>
+          <button class="btn" onclick="copyShareConfigLink()">🔗 Beállítási link másolása telefonhoz</button>
         </div>
       </div>
 
       <div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
-        <div style="font-weight:800; margin-bottom:8px;">2. Helyi OneDrive mappa / Fájl & Excel mentés</div>
+        <div style="font-weight:800; margin-bottom:8px;">2. Helyi fájl / Excel mentés</div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <button class="btn btn-primary" onclick="saveToLocalFilePicker()">💾 Mentés mappába (JSON)</button>
           <button class="btn" onclick="document.getElementById('importFileInp').click()">📂 Betöltés fájlból</button>
@@ -985,7 +1004,7 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <button class="btn btn-danger-ghost" onclick="resetDemoData()">🗑️ Alaphelyzet (tiszta/minta)</button>
+        <button class="btn btn-danger-ghost" onclick="resetDemoData()">🗑️ Alaphelyzet (mintaadatok)</button>
         <button class="btn" onclick="closeModal('cloudModal')">Bezárás</button>
       </div>
     </div>
@@ -1005,6 +1024,8 @@
     let pendingSnapshot = null;
     let openDrawers = new Set();
     let msalInstance = null;
+    let autoUploadTimer = null;
+    let isSyncingNow = false;
 
     function uid() {
       return 'id_' + Math.random().toString(36).slice(2, 9);
@@ -1015,12 +1036,14 @@
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
     }
 
-    function createDefaultState() {
+    function createDefaultState(asUntouchedDemo = true) {
       const mKey = currentMonthKey();
       return {
         activeMonth: mKey,
         theme: 'light',
         privacy: false,
+        isDemo: asUntouchedDemo,
+        updatedAt: asUntouchedDemo ? '1970-01-01T00:00:00.000Z' : new Date().toISOString(),
         months: {
           [mKey]: {
             incomes: [
@@ -1075,6 +1098,26 @@
       };
     }
 
+    function applyConfigFromHash() {
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#cfg=')) {
+          const b64 = window.location.hash.slice(5);
+          const json = decodeURIComponent(escape(atob(b64)));
+          const cfg = JSON.parse(json);
+          if (cfg && cfg.clientId) {
+            localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({
+              clientId: cfg.clientId,
+              folder: cfg.folder || 'Kiadaskezelo',
+              file: cfg.file || 'lilatar-adatok.json',
+              autoSync: true
+            }));
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            toast('☁️ OneDrive beállítások átvéve! Jelentkezz be egyszer a szinkronhoz.', 'success');
+          }
+        }
+      } catch (e) {}
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1082,6 +1125,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.months && Object.keys(parsed.months).length > 0) {
             state = parsed;
+            if (!state.updatedAt) state.updatedAt = new Date().toISOString();
             if (!state.months[state.activeMonth]) {
               state.activeMonth = Object.keys(state.months).sort().pop();
             }
@@ -1089,20 +1133,50 @@
           }
         }
       } catch (e) {}
-      state = createDefaultState();
-      saveLocal(false);
+      state = createDefaultState(true);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
     function saveLocal(markDirty = true) {
+      if (markDirty) {
+        state.isDemo = false;
+        state.updatedAt = new Date().toISOString();
+        setSyncStatus('dirty');
+        scheduleAutoUpload();
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (markDirty) setSyncDot('dirty');
     }
 
-    function setSyncDot(status) {
+    function setSyncStatus(status, labelText = null) {
       const dot = document.getElementById('syncDot');
-      dot.classList.remove('synced', 'dirty');
-      if (status === 'synced') dot.classList.add('synced');
-      if (status === 'dirty') dot.classList.add('dirty');
+      const lbl = document.getElementById('syncBtnLabel');
+      dot.classList.remove('synced', 'dirty', 'syncing');
+      if (status === 'synced') {
+        dot.classList.add('synced');
+        lbl.textContent = labelText || 'Szinkronizálva';
+      } else if (status === 'syncing') {
+        dot.classList.add('syncing');
+        lbl.textContent = labelText || 'Szinkron...';
+      } else if (status === 'dirty') {
+        dot.classList.add('dirty');
+        lbl.textContent = labelText || 'Mentésre vár';
+      } else {
+        lbl.textContent = labelText || 'OneDrive';
+      }
+    }
+
+    function scheduleAutoUpload() {
+      const cfg = loadCloudSettings();
+      if (!cfg.clientId || !cfg.autoSync) return;
+      if (window.location.protocol === 'file:') return;
+      clearTimeout(autoUploadTimer);
+      autoUploadTimer = setTimeout(async () => {
+        try {
+          const token = await getMsalToken(true);
+          if (!token) return;
+          await uploadStateWithToken(token, false, true);
+        } catch (e) {}
+      }, 2200);
     }
 
     function cloneState() {
@@ -1162,7 +1236,6 @@
       setTimeout(() => { el.remove(); }, 3400);
     }
 
-    /* Appearance */
     function applyAppearance() {
       document.body.classList.toggle('dark', state.theme === 'dark');
       document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
@@ -1173,7 +1246,7 @@
     function toggleTheme() {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyAppearance();
-      saveLocal(false);
+      saveLocal(true);
     }
 
     function togglePrivacy() {
@@ -1182,7 +1255,6 @@
       saveLocal(false);
     }
 
-    /* Month Navigation */
     function renderMonthSelect() {
       const sel = document.getElementById('monthSelect');
       const keys = Object.keys(state.months).sort();
@@ -1191,7 +1263,7 @@
 
     function switchMonth(key) {
       state.activeMonth = key;
-      saveLocal(false);
+      saveLocal(true);
       renderAll();
     }
 
@@ -1202,7 +1274,6 @@
       if (next) switchMonth(next);
     }
 
-    /* Focus Snapshot Helpers (megakadályozza a fókuszvesztést gépelés közben) */
     function beginEdit(label) {
       pendingSnapshot = { snapshot: cloneState(), label, changed: false };
     }
@@ -1213,7 +1284,6 @@
       pendingSnapshot = null;
     }
 
-    /* Income Operations */
     function renderIncomes() {
       const m = getActiveMonth();
       const list = document.getElementById('incomeList');
@@ -1273,7 +1343,6 @@
       refreshMetricsOnly();
     }
 
-    /* Category & Subcategory Operations */
     function setFilter(f, btn) {
       activeFilter = f;
       document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
@@ -1319,7 +1388,7 @@
       const c = getActiveMonth().categories.find(x => x.id === catId);
       if (!c) return;
       c.collapsed = !c.collapsed;
-      saveLocal(false);
+      saveLocal(true);
       renderCategories();
     }
 
@@ -1579,7 +1648,6 @@
       }).join('');
     }
 
-    /* Live Metrics Update (DOM-újrarenderelés nélkül gépelés közben) */
     function refreshMetricsOnly() {
       const m = getActiveMonth();
       const totalIncome = m.incomes.reduce((a, i) => a + (Number(i.amount) || 0), 0);
@@ -1654,7 +1722,6 @@
         catBreakdown.push({ name: cat.name || 'Névtelen', val: Math.max(catSpent, catPlanned), spent: catSpent, color: SHADES[idx % SHADES.length] });
       });
 
-      // Global Income & KPIs
       document.getElementById('incomeTotalVal').textContent = formatFt(totalIncome);
       document.getElementById('kpiIncome').textContent = formatFt(totalIncome);
       document.getElementById('kpiIncomeSub').textContent = `${m.incomes.length} bevételi forrás`;
@@ -1678,7 +1745,6 @@
         alerts.unshift(`<strong>Teljes havi kiadás</strong> meghaladja a bevételt ${formatFt(totalSpent - totalIncome)} összeggel!`);
       }
 
-      // Alert Banner
       const banner = document.getElementById('alertBanner');
       const alertList = document.getElementById('alertList');
       if (alerts.length > 0) {
@@ -1688,7 +1754,6 @@
         banner.classList.remove('visible');
       }
 
-      // Stacked Breakdown Bar
       const totalBarVal = catBreakdown.reduce((a, c) => a + c.val, 0);
       document.getElementById('breakdownTotalLabel').textContent = `Összesített tervezett/költött: ${formatFt(totalBarVal)}`;
       document.getElementById('stackedBar').innerHTML = totalBarVal > 0
@@ -1700,7 +1765,6 @@
       }).join('');
     }
 
-    /* New Month Creation */
     function openNewMonthModal() {
       const keys = Object.keys(state.months).sort();
       const latest = keys[keys.length - 1];
@@ -1770,9 +1834,9 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    /* Cloud & Local File Backup */
+    /* Cloud & Auto-Sync */
     function loadCloudSettings() {
-      const def = { clientId: '', folder: 'Kiadaskezelo', file: 'lilatar-adatok.json' };
+      const def = { clientId: '', folder: 'Kiadaskezelo', file: 'lilatar-adatok.json', autoSync: true };
       try {
         return { ...def, ...(JSON.parse(localStorage.getItem(CLOUD_CFG_KEY)) || {}) };
       } catch { return def; }
@@ -1782,7 +1846,8 @@
       const cfg = {
         clientId: document.getElementById('odClientId').value.trim(),
         folder: document.getElementById('odFolder').value.trim() || 'Kiadaskezelo',
-        file: document.getElementById('odFile').value.trim() || 'lilatar-adatok.json'
+        file: document.getElementById('odFile').value.trim() || 'lilatar-adatok.json',
+        autoSync: document.getElementById('odAutoSync').checked
       };
       localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cfg));
       msalInstance = null;
@@ -1793,15 +1858,40 @@
       document.getElementById('odClientId').value = cfg.clientId;
       document.getElementById('odFolder').value = cfg.folder;
       document.getElementById('odFile').value = cfg.file;
+      document.getElementById('odAutoSync').checked = cfg.autoSync !== false;
       document.getElementById('fileProtocolWarn').style.display = window.location.protocol === 'file:' ? 'block' : 'none';
       document.getElementById('cloudModal').classList.add('open');
     }
 
-    async function getMsalToken() {
+    function copyShareConfigLink() {
       const cfg = loadCloudSettings();
-      if (!cfg.clientId) throw new Error('Add meg az Azure Client ID-t!');
-      if (typeof msal === 'undefined') throw new Error('Az MSAL könyvtár nem töltődött be (ellenőrizd a netkapcsolatot).');
-      if (window.location.protocol === 'file:') throw new Error('A OneDrive API bejelentkezéshez http://localhost vagy HTTPS cím szükséges.');
+      if (!cfg.clientId) return toast('Előbb add meg a Client ID-t!', 'danger');
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({ clientId: cfg.clientId, folder: cfg.folder, file: cfg.file }))));
+      const shareUrl = `${window.location.origin}${window.location.pathname}#cfg=${payload}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl).then(() => toast('🔗 Beállítási link kimásolva! Nyisd meg telefonon.', 'success'));
+      } else {
+        prompt('Másold ki ezt a linket és nyisd meg telefonon:', shareUrl);
+      }
+    }
+
+    function getCloudFileUrl(cfg, dated = false) {
+      const folder = (cfg.folder || '').replace(/^\/+|\/+$/g, '');
+      let fileName = cfg.file || 'lilatar-adatok.json';
+      if (dated) {
+        const d = new Date().toISOString().slice(0, 10);
+        fileName = fileName.replace(/(\.json)?$/i, `-${d}.json`);
+      }
+      const path = folder ? `${folder}/${fileName}` : fileName;
+      const encoded = path.split('/').map(encodeURIComponent).join('/');
+      return { url: `https://graph.microsoft.com/v1.0/me/drive/root:/${encoded}:/content`, path };
+    }
+
+    async function ensureMsal() {
+      const cfg = loadCloudSettings();
+      if (!cfg.clientId) throw new Error('Nincs megadva Azure Client ID');
+      if (typeof msal === 'undefined') throw new Error('MSAL könyvtár még töltődik');
+      if (window.location.protocol === 'file:') throw new Error('OneDrive API-hoz HTTPS vagy localhost szükséges');
 
       if (!msalInstance) {
         msalInstance = new msal.PublicClientApplication({
@@ -1812,81 +1902,172 @@
           },
           cache: { cacheLocation: 'localStorage' }
         });
+        await msalInstance.handleRedirectPromise();
       }
+      return msalInstance;
+    }
 
+    async function getMsalToken(silentOnly = false) {
+      const app = await ensureMsal();
       const scopes = ['User.Read', 'Files.ReadWrite'];
-      const accounts = msalInstance.getAllAccounts();
+      const accounts = app.getAllAccounts();
       if (accounts.length > 0) {
         try {
-          const res = await msalInstance.acquireTokenSilent({ scopes, account: accounts[0] });
+          const res = await app.acquireTokenSilent({ scopes, account: accounts[0] });
           document.getElementById('odStatus').textContent = 'Bejelentkezve: ' + accounts[0].username;
+          document.getElementById('reloginBanner').classList.remove('visible');
           return res.accessToken;
-        } catch {}
+        } catch (e) {}
       }
-      const loginRes = await msalInstance.loginPopup({ scopes });
-      document.getElementById('odStatus').textContent = 'Bejelentkezve: ' + loginRes.account.username;
-      return loginRes.accessToken;
+      if (silentOnly) return null;
+
+      try {
+        const loginRes = await app.loginPopup({ scopes });
+        document.getElementById('odStatus').textContent = 'Bejelentkezve: ' + loginRes.account.username;
+        document.getElementById('reloginBanner').classList.remove('visible');
+        return loginRes.accessToken;
+      } catch (popupErr) {
+        if (popupErr && popupErr.errorCode && (popupErr.errorCode.includes('popup') || popupErr.errorCode.includes('blocked'))) {
+          await app.loginRedirect({ scopes });
+          return null;
+        }
+        throw popupErr;
+      }
     }
 
     async function odLogin() {
       try {
-        await getMsalToken();
-        toast('✅ Sikeres Microsoft bejelentkezés!', 'success');
+        const token = await getMsalToken(false);
+        if (token) {
+          toast('✅ Sikeres Microsoft bejelentkezés!', 'success');
+          await autoSync(true);
+        }
       } catch (e) {
         toast(e.message || 'Sikertelen bejelentkezés', 'danger');
       }
     }
 
+    async function uploadStateWithToken(token, dated = false, quiet = false) {
+      const cfg = loadCloudSettings();
+      const { url, path } = getCloudFileUrl(cfg, dated);
+      setSyncStatus('syncing');
+      if (!state.updatedAt || state.isDemo) state.updatedAt = new Date().toISOString();
+      const payload = JSON.stringify({ ...state, isDemo: false }, null, 2);
+
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: payload
+      });
+      if (!res.ok) {
+        setSyncStatus('dirty');
+        throw new Error('Feltöltési hiba: ' + res.status);
+      }
+      setSyncStatus('synced');
+      if (!quiet) toast(`☁️ Elmentve a OneDrive-ra (${path})!`, 'success');
+    }
+
     async function odUpload(dated = false) {
       try {
-        const token = await getMsalToken();
-        const cfg = loadCloudSettings();
-        const folder = cfg.folder.replace(/^\/+|\/+$/g, '');
-        let fileName = cfg.file;
-        if (dated) {
-          const d = new Date().toISOString().slice(0, 10);
-          fileName = fileName.replace(/(\.json)?$/i, `-${d}.json`);
-        }
-        const path = folder ? `${folder}/${fileName}` : fileName;
-        const encoded = path.split('/').map(encodeURIComponent).join('/');
-        const url = `https://graph.microsoft.com/v1.0/me/drive/root:/${encoded}:/content`;
-
-        const payload = JSON.stringify({ ...state, updatedAt: new Date().toISOString() }, null, 2);
-        const res = await fetch(url, {
-          method: 'PUT',
-          headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-          body: payload
-        });
-        if (!res.ok) throw new Error('Feltöltési hiba: ' + res.status);
-        setSyncDot('synced');
-        toast(`☁️ Elmentve a OneDrive-ra (${path})!`, 'success');
+        const token = await getMsalToken(false);
+        if (token) await uploadStateWithToken(token, dated, false);
       } catch (e) {
         toast(e.message, 'danger');
       }
     }
 
-    async function odDownload() {
+    async function odDownload(quiet = false) {
       try {
-        const token = await getMsalToken();
+        const token = await getMsalToken(false);
+        if (!token) return;
         const cfg = loadCloudSettings();
-        const folder = cfg.folder.replace(/^\/+|\/+$/g, '');
-        const path = folder ? `${folder}/${cfg.file}` : cfg.file;
-        const encoded = path.split('/').map(encodeURIComponent).join('/');
-        const url = `https://graph.microsoft.com/v1.0/me/drive/root:/${encoded}:/content`;
-
+        const { url, path } = getCloudFileUrl(cfg, false);
+        setSyncStatus('syncing');
         const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
-        if (!res.ok) throw new Error('Nem található a fájl a OneDrive-on (' + path + ')');
+        if (!res.ok) {
+          setSyncStatus('dirty');
+          throw new Error('Nem található a fájl a OneDrive-on (' + path + ')');
+        }
         const data = await res.json();
         if (!data || !data.months) throw new Error('Érvénytelen mentési fájl');
         pushUndo('OneDrive mentés betöltése');
-        state = data;
-        saveLocal(false);
-        setSyncDot('synced');
+        state = { ...data, isDemo: false };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        setSyncStatus('synced');
         applyAppearance();
         renderAll();
-        toast('☁️ Adatok szinkronizálva a OneDrive-ról!', 'success');
+        if (!quiet) toast('☁️ Legutóbbi mentés betöltve a OneDrive-ról!', 'success');
       } catch (e) {
         toast(e.message, 'danger');
+      }
+    }
+
+    /* Automatikus kétirányú szinkronizálás időbélyeg alapján */
+    async function autoSync(silent = true) {
+      const cfg = loadCloudSettings();
+      if (!cfg.clientId || (silent && !cfg.autoSync)) return;
+      if (window.location.protocol === 'file:' || isSyncingNow) return;
+
+      isSyncingNow = true;
+      try {
+        const token = await getMsalToken(silent);
+        if (!token) {
+          document.getElementById('reloginBanner').classList.add('visible');
+          setSyncStatus('idle', 'Bejelentkezés');
+          return;
+        }
+        document.getElementById('reloginBanner').classList.remove('visible');
+        setSyncStatus('syncing');
+
+        const { url } = getCloudFileUrl(cfg, false);
+        const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
+
+        if (res.status === 404) {
+          // Még nincs fájl a OneDrive-on -> feltöltjük a jelenlegit
+          if (!state.isDemo) {
+            await uploadStateWithToken(token, false, true);
+            toast('☁️ Első mentés feltöltve a OneDrive-ra!', 'success');
+          } else {
+            setSyncStatus('synced', 'Üres felhő');
+          }
+          return;
+        }
+
+        if (!res.ok) {
+          setSyncStatus('dirty');
+          return;
+        }
+
+        const cloudData = await res.json();
+        if (!cloudData || !cloudData.months) {
+          setSyncStatus('dirty');
+          return;
+        }
+
+        const cloudTime = Date.parse(cloudData.updatedAt || '1970-01-01T00:00:00.000Z');
+        const localTime = state.isDemo ? 0 : Date.parse(state.updatedAt || '1970-01-01T00:00:00.000Z');
+
+        if (cloudTime > localTime + 500) {
+          // A OneDrive verzió frissebb -> automatikusan betöltjük!
+          state = { ...cloudData, isDemo: false };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          applyAppearance();
+          renderAll();
+          setSyncStatus('synced');
+          toast('☁️ Legfrissebb mentés automatikusan betöltve!', 'success');
+        } else if (localTime > cloudTime + 500 && !state.isDemo) {
+          // A helyi verzió frissebb -> automatikusan feltöltjük!
+          await uploadStateWithToken(token, false, true);
+          toast('☁️ Helyi módosítások szinkronizálva a OneDrive-ra!', 'success');
+        } else {
+          setSyncStatus('synced');
+          if (!silent) toast('☁️ Minden naprakész!', 'success');
+        }
+      } catch (e) {
+        setSyncStatus('dirty');
+        if (!silent) toast(e.message || 'Szinkronizálási hiba', 'danger');
+      } finally {
+        isSyncingNow = false;
       }
     }
 
@@ -1902,7 +2083,6 @@
           const writable = await handle.createWritable();
           await writable.write(payload);
           await writable.close();
-          setSyncDot('synced');
           toast('💾 Elmentve a kiválasztott mappába!', 'success');
           return;
         } catch (e) {
@@ -1927,7 +2107,7 @@
           const data = JSON.parse(reader.result);
           if (!data || !data.months) throw new Error();
           pushUndo('Fájl betöltése');
-          state = data;
+          state = { ...data, isDemo: false };
           saveLocal(true);
           applyAppearance();
           renderAll();
@@ -1951,7 +2131,7 @@
       const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = URL.createElement('a').href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(blob);
       a.download = `lilatar-${state.activeMonth}.csv`;
       a.click();
     }
@@ -1959,7 +2139,7 @@
     function resetDemoData() {
       if (!confirm('Biztosan visszaállítod a mintaadatokat? A jelenlegi adatok visszavonhatók maradnak a Vissza gombbal.')) return;
       pushUndo('Alaphelyzetbe állítás');
-      state = createDefaultState();
+      state = createDefaultState(false);
       saveLocal(true);
       applyAppearance();
       renderAll();
@@ -1975,7 +2155,6 @@
       updateUndoButton();
     }
 
-    /* Ctrl+Z gyorsbillentyű */
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
         e.preventDefault();
@@ -1983,9 +2162,21 @@
       }
     });
 
+    /* Indulás és automatikus szinkron figyelés */
+    applyConfigFromHash();
     loadState();
     applyAppearance();
     renderAll();
+
+    window.addEventListener('load', () => {
+      setTimeout(() => autoSync(true), 400);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        autoSync(true);
+      }
+    });
   </script>
 </body>
 </html>
