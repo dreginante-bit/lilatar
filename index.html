@@ -6,12 +6,15 @@
   <meta name="theme-color" content="#6d28d9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LilaTár" />
   <title>LilaTár — Havi Kiadáskezelő</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <!-- Kreatív egyedi lila kristály-tárca SVG favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234c1d95'/%3E%3Cstop offset='50%25' stop-color='%237c3aed'/%3E%3Cstop offset='100%25' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 10L50 24L44 48H20L14 24L32 10Z' fill='rgba(255,255,255,0.2)' stroke='%23ffffff' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M14 24H50M32 10L24 24L32 48L40 24L32 10Z' stroke='%23f3e8ff' stroke-width='2' fill='none'/%3E%3Ccircle cx='44' cy='42' r='10' fill='%23fde047' stroke='%234c1d95' stroke-width='2'/%3E%3Ctext x='44' y='46' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='11' fill='%234c1d95'%3EFt%3C/text%3E%3C/svg%3E" />
 
-  <!-- Microsoft MSAL.js v2 a OneDrive automatikus felhő szinkronizáláshoz -->
   <script defer src="https://alcdn.msauth.net/browser/2.35.0/js/msal-browser.min.js"></script>
 
   <style>
@@ -789,7 +792,6 @@
 </head>
 <body>
 
-  <!-- Fejléc -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -821,6 +823,7 @@
       </div>
 
       <div class="actions-bar">
+        <button id="installAppBtn" class="btn btn-primary" style="display:none;" onclick="installPwa()">📲 Telepítés</button>
         <button id="undoBtn" class="btn" onclick="undo()" disabled title="Utolsó művelet visszavonása (Ctrl+Z)">
           ↩️ <span class="btn-text-hide">Vissza</span>
           <span id="undoCount" class="badge-count" style="display:none;">0</span>
@@ -836,19 +839,16 @@
   </header>
 
   <main class="container">
-    <!-- Újra-bejelentkezés figyelmeztető, ha lejárt a OneDrive munkamenet -->
     <div id="reloginBanner" class="relogin-banner">
       <span>☁️ Az automatikus OneDrive szinkronizáláshoz kattints egyszer a bejelentkezésre ezen az eszközön:</span>
       <button class="btn btn-primary" style="padding:5px 12px;" onclick="odLogin()">🔑 Kapcsolódás OneDrive-hoz</button>
     </div>
 
-    <!-- Túllépés Riasztási Sáv -->
     <div id="alertBanner" class="alert-banner" role="alert">
       <div class="alert-banner-title">⚠️ Figyelem! Kerettúllépés észlelve</div>
       <ul id="alertList" class="alert-list"></ul>
     </div>
 
-    <!-- KPI Összesítő kártyák -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Összes bevétel</div>
@@ -872,7 +872,6 @@
       </div>
     </section>
 
-    <!-- Kreatív kategória megoszlási sáv -->
     <section class="breakdown-card">
       <div class="breakdown-header">
         <span>📊 Kiadások megoszlása kategóriánként</span>
@@ -882,7 +881,6 @@
       <div id="stackedLegend" class="stacked-legend"></div>
     </section>
 
-    <!-- Fő elrendezés: Bevételek + Kiadási kategóriák -->
     <div class="main-grid">
       <section class="panel">
         <div class="panel-header">
@@ -913,7 +911,6 @@
     </div>
   </main>
 
-  <!-- Új hónap létrehozása modal -->
   <div id="newMonthModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -948,7 +945,6 @@
     </div>
   </div>
 
-  <!-- OneDrive és Mentés modal -->
   <div id="cloudModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -957,7 +953,7 @@
       </div>
 
       <div id="fileProtocolWarn" class="info-box" style="display:none; background:var(--warn-bg); border-color:var(--warn);">
-        <strong>Tesztüzem tipp:</strong> Jelenleg közvetlen fájlként (<code>file://</code>) nyitottad meg az oldalt. A felhő szinkronizáláshoz a GitHub Pages vagy <code>http://localhost</code> webcímedet használd!
+        <strong>Tesztüzem tipp:</strong> Jelenleg közvetlen fájlként (<code>file://</code>) nyitottad meg az oldalt. A felhő szinkronizáláshoz a GitHub Pages webcímedet használd!
       </div>
 
       <div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
@@ -979,7 +975,7 @@
         <div class="form-group">
           <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; cursor:pointer; font-weight:600;">
             <input type="checkbox" id="odAutoSync" checked onchange="saveCloudSettings()" />
-            🔄 Automatikus szinkron (megnyitáskor automatikusan betölti a legfrissebbet, módosításnál magától ment)
+            🔄 Automatikus szinkron (megnyitáskor betölti a legfrissebbet, módosításnál magától ment)
           </label>
         </div>
         <div id="odStatus" style="font-size:0.8rem; color:var(--text-subtle); margin-bottom:10px;">Állapot: Nincs bejelentkezve</div>
@@ -994,11 +990,12 @@
       </div>
 
       <div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
-        <div style="font-weight:800; margin-bottom:8px;">2. Helyi fájl / Excel mentés</div>
+        <div style="font-weight:800; margin-bottom:8px;">2. Telepíthető App (PWA) & Helyi mentés</div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button class="btn" onclick="downloadAppIcons()">🎨 App ikonok letöltése (PNG)</button>
           <button class="btn btn-primary" onclick="saveToLocalFilePicker()">💾 Mentés mappába (JSON)</button>
           <button class="btn" onclick="document.getElementById('importFileInp').click()">📂 Betöltés fájlból</button>
-          <button class="btn" onclick="exportCSV()">📊 Aktuális hónap Excelbe (CSV)</button>
+          <button class="btn" onclick="exportCSV()">📊 Excelbe (CSV)</button>
           <input type="file" id="importFileInp" accept=".json" style="display:none;" onchange="importFromFile(event)" />
         </div>
       </div>
@@ -1026,6 +1023,56 @@
     let msalInstance = null;
     let autoUploadTimer = null;
     let isSyncingNow = false;
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+
+    async function installPwa() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res.outcome === 'accepted') {
+        toast('📲 LilaTár telepítése elindult!', 'success');
+      }
+      deferredInstallPrompt = null;
+      document.getElementById('installAppBtn').style.display = 'none';
+    }
+
+    function downloadAppIcons() {
+      const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4c1d95"/><stop offset="50%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#c084fc"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M32 10L50 24L44 48H20L14 24L32 10Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 24H50M32 10L24 24L32 48L40 24L32 10Z" stroke="#f3e8ff" stroke-width="2" fill="none"/><circle cx="45" cy="43" r="10.5" fill="#fde047" stroke="#4c1d95" stroke-width="2"/><text x="45" y="47" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="11" fill="#4c1d95">Ft</text></svg>`;
+      [192, 512].forEach((size, idx) => {
+        const img = new Image();
+        const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((pngBlob) => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(pngBlob);
+            a.download = `icon-${size}.png`;
+            setTimeout(() => a.click(), idx * 350);
+          }, 'image/png');
+        };
+        img.src = url;
+      });
+      toast('🎨 icon-192.png és icon-512.png letöltése elindult!', 'success');
+    }
 
     function uid() {
       return 'id_' + Math.random().toString(36).slice(2, 9);
@@ -1834,7 +1881,6 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    /* Cloud & Auto-Sync */
     function loadCloudSettings() {
       const def = { clientId: '', folder: 'Kiadaskezelo', file: 'lilatar-adatok.json', autoSync: true };
       try {
@@ -1921,6 +1967,12 @@
       }
       if (silentOnly) return null;
 
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        await app.loginRedirect({ scopes });
+        return null;
+      }
+
       try {
         const loginRes = await app.loginPopup({ scopes });
         document.getElementById('odStatus').textContent = 'Bejelentkezve: ' + loginRes.account.username;
@@ -2002,7 +2054,6 @@
       }
     }
 
-    /* Automatikus kétirányú szinkronizálás időbélyeg alapján */
     async function autoSync(silent = true) {
       const cfg = loadCloudSettings();
       if (!cfg.clientId || (silent && !cfg.autoSync)) return;
@@ -2023,7 +2074,6 @@
         const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
 
         if (res.status === 404) {
-          // Még nincs fájl a OneDrive-on -> feltöltjük a jelenlegit
           if (!state.isDemo) {
             await uploadStateWithToken(token, false, true);
             toast('☁️ Első mentés feltöltve a OneDrive-ra!', 'success');
@@ -2048,7 +2098,6 @@
         const localTime = state.isDemo ? 0 : Date.parse(state.updatedAt || '1970-01-01T00:00:00.000Z');
 
         if (cloudTime > localTime + 500) {
-          // A OneDrive verzió frissebb -> automatikusan betöltjük!
           state = { ...cloudData, isDemo: false };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           applyAppearance();
@@ -2056,7 +2105,6 @@
           setSyncStatus('synced');
           toast('☁️ Legfrissebb mentés automatikusan betöltve!', 'success');
         } else if (localTime > cloudTime + 500 && !state.isDemo) {
-          // A helyi verzió frissebb -> automatikusan feltöltjük!
           await uploadStateWithToken(token, false, true);
           toast('☁️ Helyi módosítások szinkronizálva a OneDrive-ra!', 'success');
         } else {
@@ -2162,7 +2210,6 @@
       }
     });
 
-    /* Indulás és automatikus szinkron figyelés */
     applyConfigFromHash();
     loadState();
     applyAppearance();
