@@ -342,6 +342,9 @@
     .text-success { color: var(--success) !important; }
     .text-warn { color: var(--warn) !important; }
     .text-danger { color: var(--danger) !important; }
+    .text-primary-soft { color: var(--primary-dark) !important; }
+    body.dark .text-primary-soft { color: #d8b4fe !important; }
+    .text-muted-soft { color: var(--text-subtle) !important; }
 
     .breakdown-card {
       background: var(--card);
@@ -591,7 +594,10 @@
       font-weight: 700;
       font-size: 0.76rem;
     }
-    .status-ok, .status-done { background: var(--success-bg); color: var(--success); }
+    .status-done { background: var(--success-bg); color: var(--success); }
+    .status-ok { background: var(--primary-light); color: var(--primary-dark); }
+    body.dark .status-ok { color: #e9d5ff; }
+    .status-unpaid { background: var(--card); color: var(--text-subtle); border: 1px solid var(--border); }
     .status-warn { background: var(--warn-bg); color: var(--warn); }
     .status-over { background: var(--danger-bg); color: var(--danger); }
 
@@ -907,7 +913,7 @@
         </svg>
         <div>
           <h1>LilaTár</h1>
-          <small>Ametiszt Kiadáskezelő • v2.5</small>
+          <small>Ametiszt Kiadáskezelő • v2.6</small>
         </div>
       </div>
 
@@ -1260,8 +1266,33 @@
       const rem = planned - spent;
       if (spent > planned) return 'over';
       if (planned > 0 && rem === 0) return 'done';
+      if (planned > 0 && spent === 0) return 'unpaid';
       if (planned > 0 && rem <= planned * 0.2) return 'warn';
       return 'ok';
+    }
+
+    function statusTextForSub(st) {
+      if (st === 'over') return '⚠️ Túlfutott a kereten!';
+      if (st === 'done') return '✅ Keret elköltve';
+      if (st === 'unpaid') return '⏳ Még nincs befizetve';
+      if (st === 'warn') return '⚡ Közel a kerethez';
+      return '🟣 Kereten belül';
+    }
+
+    function statusClassForSub(st) {
+      if (st === 'over') return 'text-danger';
+      if (st === 'done') return 'text-success';
+      if (st === 'unpaid') return 'text-muted-soft';
+      if (st === 'warn') return 'text-warn';
+      return 'text-primary-soft';
+    }
+
+    function badgeTextForCat(st, rem) {
+      if (st === 'over') return '⚠️ Túllépés: ' + formatFt(rem);
+      if (st === 'done') return '✅ Keret elköltve';
+      if (st === 'unpaid') return '⏳ Hátravan: ' + formatFt(rem);
+      if (st === 'warn') return '⚡ Hátravan: ' + formatFt(rem);
+      return '🟣 Hátravan: ' + formatFt(rem);
     }
 
     function safeEvalMath(str) {
@@ -2076,20 +2107,6 @@
       refreshMetricsOnly();
     }
 
-    function statusTextForSub(st) {
-      if (st === 'over') return '⚠️ Túlfutott a kereten!';
-      if (st === 'done') return '✅ Keret elköltve';
-      if (st === 'warn') return '⚡ Közel a kerethez';
-      return '✅ Kereten belül';
-    }
-
-    function statusClassForSub(st) {
-      if (st === 'over') return 'text-danger';
-      if (st === 'done') return 'text-success';
-      if (st === 'warn') return 'text-warn';
-      return '';
-    }
-
     function renderCategories() {
       const m = getActiveMonth();
       const container = document.getElementById('categoryList');
@@ -2128,7 +2145,7 @@
                   <strong>${formatFt(catSpent)}</strong> / ${formatFt(catPlanned)}
                 </span>
                 <span class="status-badge status-${catStatus} money-val" data-cat-badge="${cat.id}">
-                  ${catStatus === 'over' ? '⚠️ Túllépés: ' + formatFt(catRem) : catStatus === 'done' ? '✅ Keret elköltve' : 'Hátravan: ' + formatFt(catRem)}
+                  ${badgeTextForCat(catStatus, catRem)}
                 </span>
                 <div class="row-tools">
                   <button class="btn btn-icon btn-ghost" onclick="moveCategory(${cIdx}, -1)" ${cIdx === 0 ? 'disabled' : ''} title="Kategória fel">▲</button>
@@ -2140,7 +2157,7 @@
             </div>
 
             <div class="cat-progress-track">
-              <div class="cat-progress-fill ${catStatus !== 'ok' ? catStatus : ''}" data-cat-bar="${cat.id}" style="width:${catPct}%"></div>
+              <div class="cat-progress-fill ${['done','warn','over'].includes(catStatus) ? catStatus : ''}" data-cat-bar="${cat.id}" style="width:${catPct}%"></div>
             </div>
 
             ${cat.collapsed ? '' : `
@@ -2197,14 +2214,14 @@
                         </div>
                         <div>
                           <label class="field-label">Hátralévő keret</label>
-                          <div class="remaining-box money-val ${st === 'over' ? 'text-danger' : st === 'warn' ? 'text-warn' : 'text-success'}" data-sub-rem="${sub.id}">
+                          <div class="remaining-box money-val ${statusClassForSub(st)}" data-sub-rem="${sub.id}">
                             ${rem < 0 ? '⚠️ ' + formatFt(rem) : formatFt(rem)}
                           </div>
                         </div>
                       </div>
 
                       <div class="sub-progress">
-                        <div class="sub-progress-fill ${st !== 'ok' ? st : ''}" data-sub-bar="${sub.id}" style="width:${pct}%"></div>
+                        <div class="sub-progress-fill ${['done','warn','over'].includes(st) ? st : ''}" data-sub-bar="${sub.id}" style="width:${pct}%"></div>
                       </div>
 
                       <div class="sub-footer">
@@ -2275,13 +2292,13 @@
         const badgeEl = document.querySelector(`[data-cat-badge="${cat.id}"]`);
         if (badgeEl) {
           badgeEl.className = `status-badge status-${catSt} money-val`;
-          badgeEl.textContent = catSt === 'over' ? '⚠️ Túllépés: ' + formatFt(catRem) : catSt === 'done' ? '✅ Keret elköltve' : 'Hátravan: ' + formatFt(catRem);
+          badgeEl.textContent = badgeTextForCat(catSt, catRem);
         }
 
         const barEl = document.querySelector(`[data-cat-bar="${cat.id}"]`);
         if (barEl) {
           barEl.style.width = catPct + '%';
-          barEl.className = `cat-progress-fill ${catSt !== 'ok' ? catSt : ''}`;
+          barEl.className = `cat-progress-fill ${['done','warn','over'].includes(catSt) ? catSt : ''}`;
         }
 
         if (catSpent > catPlanned) {
@@ -2298,14 +2315,14 @@
 
           const remEl = document.querySelector(`[data-sub-rem="${sub.id}"]`);
           if (remEl) {
-            remEl.className = `remaining-box money-val ${st === 'over' ? 'text-danger' : st === 'warn' ? 'text-warn' : 'text-success'}`;
+            remEl.className = `remaining-box money-val ${statusClassForSub(st)}`;
             remEl.textContent = rem < 0 ? '⚠️ ' + formatFt(rem) : formatFt(rem);
           }
 
           const sBar = document.querySelector(`[data-sub-bar="${sub.id}"]`);
           if (sBar) {
             sBar.style.width = pct + '%';
-            sBar.className = `sub-progress-fill ${st !== 'ok' ? st : ''}`;
+            sBar.className = `sub-progress-fill ${['done','warn','over'].includes(st) ? st : ''}`;
           }
 
           const sStat = document.querySelector(`[data-sub-status="${sub.id}"]`);
