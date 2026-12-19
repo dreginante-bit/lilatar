@@ -242,7 +242,7 @@
       display: inline-block;
     }
     .sync-dot.synced { background: #10b981; box-shadow: 0 0 8px #10b981; }
-    .sync-dot.dirty { background: #f59e0b; }
+    .sync-dot.dirty { background: #f59e0b; box-shadow: 0 0 6px #f59e0b; }
     .sync-dot.syncing { background: #a855f7; animation: pulseSync 1s infinite; }
 
     @keyframes pulseSync {
@@ -913,7 +913,7 @@
         </svg>
         <div>
           <h1>LilaTár</h1>
-          <small>Ametiszt Kiadáskezelő • v2.6</small>
+          <small>Ametiszt Kiadáskezelő • v2.7</small>
         </div>
       </div>
 
@@ -1013,6 +1013,24 @@
       </section>
     </div>
   </main>
+
+  <!-- Szinkronizálási ütközés modal (soha ne írja felül némán a másik eszközt) -->
+  <div id="conflictModal" class="modal-backdrop" style="z-index:160;">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>⚠️ Két különböző mentés található</h2>
+        <button class="btn btn-icon btn-ghost" onclick="closeModal('conflictModal')">✕</button>
+      </div>
+      <div class="info-box" style="background:var(--warn-bg); border-color:var(--warn);">
+        A OneDrive-on és ezen az eszközön is történtek egymástól eltérő módosítások. Válaszd ki, melyik verziót tartsuk meg:
+      </div>
+      <div id="conflictDetails" style="font-size:0.86rem; margin-bottom:14px; display:flex; flex-direction:column; gap:8px;"></div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="resolveConflict('local')">⬆️ Ezen eszköz verzióját mentse fel</button>
+        <button class="btn btn-primary" onclick="resolveConflict('cloud')">⬇️ OneDrive verzió betöltése</button>
+      </div>
+    </div>
+  </div>
 
   <div id="calcModal" class="modal-backdrop" style="z-index:150;">
     <div class="modal calc-modal">
@@ -1151,13 +1169,14 @@
             🔄 Automatikus szinkron (megnyitáskor betölti a legfrissebbet, módosításnál magától ment)
           </label>
         </div>
-        <div id="odStatus" style="font-size:0.8rem; color:var(--text-subtle); margin-bottom:10px;">Állapot: Nincs bejelentkezve</div>
+        <div id="odStatus" style="font-size:0.8rem; color:var(--text-subtle); margin-bottom:4px;">Állapot: Nincs bejelentkezve</div>
+        <div id="odSyncMetaInfo" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;"></div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
           <button class="btn btn-primary" onclick="odLogin()">🔑 Microsoft bejelentkezés</button>
           <button class="btn" onclick="autoSync(false)">🔄 Szinkron most</button>
-          <button class="btn" onclick="odUpload(false)">⬆️ Feltöltés</button>
+          <button class="btn" onclick="odUpload(false, true)">⬆️ Feltöltés (felülír)</button>
           <button class="btn" onclick="odDownload()">⬇️ Kényszerített betöltés</button>
-          <button class="btn" onclick="odUpload(true)">📸 Dátumozott mentés</button>
+          <button class="btn" onclick="odUpload(true, true)">📸 Dátumozott mentés</button>
           <button class="btn" onclick="copyShareConfigLink()">🔗 Beállítási link másolása telefonhoz</button>
         </div>
       </div>
@@ -1185,6 +1204,7 @@
   <script>
     const STORAGE_KEY = 'lilatar_budget_v1';
     const CLOUD_CFG_KEY = 'lilatar_cloud_cfg_v1';
+    const SYNC_META_KEY = 'lilatar_sync_meta_v1';
     const LAST_SUB_KEY = 'lilatar_last_sub_v1';
     const PENDING_QE_KEY = 'lilatar_pending_qe_v1';
     const MAX_UNDO = 30;
@@ -1199,6 +1219,7 @@
     let autoUploadTimer = null;
     let isSyncingNow = false;
     let deferredInstallPrompt = null;
+    let conflictCloudData = null;
 
     let calcTarget = null;
     let calcExprStr = '0';
@@ -1255,6 +1276,44 @@
 
     function uid() {
       return 'id_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function getDeviceLabel() {
+      return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? '📱 Mobil' : '💻 Számítógép';
+    }
+
+    function formatShortTime(iso) {
+      if (!iso || iso.startsWith('1970')) return 'ismeretlen';
+      try {
+        return new Date(iso).toLocaleString('hu-HU', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch { return iso; }
+    }
+
+    function loadSyncMeta() {
+      try {
+        const raw = localStorage.getItem(SYNC_META_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return { baseRev: Number(p.baseRev) || 0, dirty: !!p.dirty, lastCloudInfo: p.lastCloudInfo || '' };
+        }
+      } catch {}
+      return { baseRev: 0, dirty: false, lastCloudInfo: '' };
+    }
+
+    function saveSyncMeta(meta) {
+      localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+      updateSyncMetaUi();
+    }
+
+    function updateSyncMetaUi() {
+      const el = document.getElementById('odSyncMetaInfo');
+      if (!el) return;
+      const meta = loadSyncMeta();
+      const parts = [];
+      if (meta.baseRev > 0) parts.push(`Verzió: #${meta.baseRev}`);
+      if (meta.lastCloudInfo) parts.push(`Utolsó felhő mentés: ${meta.lastCloudInfo}`);
+      if (meta.dirty) parts.push('⚠️ Van még fel nem töltött helyi módosítás');
+      el.textContent = parts.join(' • ');
     }
 
     function currentMonthKey() {
@@ -1456,6 +1515,8 @@
         theme: 'light',
         privacy: false,
         isDemo: asUntouchedDemo,
+        rev: 0,
+        lastDevice: getDeviceLabel(),
         updatedAt: asUntouchedDemo ? '1970-01-01T00:00:00.000Z' : new Date().toISOString(),
         months: {
           [mKey]: {
@@ -1723,10 +1784,14 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function saveLocal(markDirty = true) {
-      if (markDirty) {
+    function saveLocal(markDataDirty = true) {
+      if (markDataDirty) {
         state.isDemo = false;
         state.updatedAt = new Date().toISOString();
+        state.lastDevice = getDeviceLabel();
+        const meta = loadSyncMeta();
+        meta.dirty = true;
+        saveSyncMeta(meta);
         setSyncStatus('dirty');
         scheduleAutoUpload();
       }
@@ -1756,13 +1821,28 @@
       if (!cfg.clientId || !cfg.autoSync) return;
       if (window.location.protocol === 'file:') return;
       clearTimeout(autoUploadTimer);
-      autoUploadTimer = setTimeout(async () => {
-        try {
-          const token = await getMsalToken(true);
-          if (!token) return;
-          await uploadStateWithToken(token, false, true);
-        } catch (e) {}
-      }, 2000);
+      autoUploadTimer = setTimeout(() => flushDirtyUpload(), 800);
+    }
+
+    async function flushDirtyUpload() {
+      const cfg = loadCloudSettings();
+      const meta = loadSyncMeta();
+      if (!cfg.clientId || !cfg.autoSync || !meta.dirty || isSyncingNow) return;
+      if (window.location.protocol === 'file:') return;
+      isSyncingNow = true;
+      try {
+        const token = await getMsalToken(true);
+        if (!token) {
+          document.getElementById('reloginBanner').classList.add('visible');
+          setSyncStatus('dirty', 'Bejelentkezés!');
+          return;
+        }
+        await uploadStateWithToken(token, false, true, false);
+      } catch (e) {
+        setSyncStatus('dirty', 'Mentés sikertelen');
+      } finally {
+        isSyncingNow = false;
+      }
     }
 
     function cloneState() {
@@ -1832,7 +1912,7 @@
     function toggleTheme() {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       applyAppearance();
-      saveLocal(true);
+      saveLocal(false);
     }
 
     function togglePrivacy() {
@@ -1849,7 +1929,7 @@
 
     function switchMonth(key) {
       state.activeMonth = key;
-      saveLocal(true);
+      saveLocal(false);
       renderAll();
     }
 
@@ -1993,7 +2073,7 @@
       const c = getActiveMonth().categories.find(x => x.id === catId);
       if (!c) return;
       c.collapsed = !c.collapsed;
-      saveLocal(true);
+      saveLocal(false);
       renderCategories();
     }
 
@@ -2451,6 +2531,50 @@
       document.getElementById(id).classList.remove('open');
     }
 
+    function openConflictModal(cloudData) {
+      conflictCloudData = cloudData;
+      const cloudRev = Number(cloudData.rev) || 1;
+      const cloudDev = cloudData.lastDevice || 'Másik eszköz';
+      const cloudTime = formatShortTime(cloudData.updatedAt);
+      const localDev = state.lastDevice || getDeviceLabel();
+      const localTime = formatShortTime(state.updatedAt);
+
+      document.getElementById('conflictDetails').innerHTML = `
+        <div style="padding:10px; border:1.5px solid var(--primary); border-radius:10px; background:var(--primary-light);">
+          <strong>☁️ OneDrive verzió (#${cloudRev}):</strong><br/>
+          Eszköz: ${escapeHtml(cloudDev)} • Idő: ${escapeHtml(cloudTime)}
+        </div>
+        <div style="padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--card-soft);">
+          <strong>${escapeHtml(localDev)} (jelenlegi eszköz):</strong><br/>
+          Utolsó helyi módosítás: ${escapeHtml(localTime)}
+        </div>
+      `;
+      document.getElementById('conflictModal').classList.add('open');
+    }
+
+    async function resolveConflict(choice) {
+      const cData = conflictCloudData;
+      conflictCloudData = null;
+      closeModal('conflictModal');
+      if (choice === 'cloud' && cData) {
+        pushUndo('OneDrive verzió betöltése');
+        const cRev = Number(cData.rev) || 1;
+        state = { ...cData, isDemo: false, rev: cRev };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveSyncMeta({
+          baseRev: cRev,
+          dirty: false,
+          lastCloudInfo: `${cData.lastDevice || 'Felhő'} • ${formatShortTime(cData.updatedAt)}`
+        });
+        setSyncStatus('synced');
+        applyAppearance();
+        renderAll();
+        toast('☁️ OneDrive verzió betöltve!', 'success');
+      } else if (choice === 'local') {
+        await odUpload(false, true);
+      }
+    }
+
     function loadCloudSettings() {
       const def = { clientId: '', folder: 'Kiadaskezelo', file: 'lilatar-adatok.json', autoSync: true };
       try {
@@ -2476,6 +2600,7 @@
       document.getElementById('odFile').value = cfg.file;
       document.getElementById('odAutoSync').checked = cfg.autoSync !== false;
       document.getElementById('fileProtocolWarn').style.display = window.location.protocol === 'file:' ? 'block' : 'none';
+      updateSyncMetaUi();
       document.getElementById('cloudModal').classList.add('open');
     }
 
@@ -2569,30 +2694,77 @@
       }
     }
 
-    async function uploadStateWithToken(token, dated = false, quiet = false) {
-      const cfg = loadCloudSettings();
-      const { url, path } = getCloudFileUrl(cfg, dated);
-      setSyncStatus('syncing');
-      if (!state.updatedAt || state.isDemo) state.updatedAt = new Date().toISOString();
-      const payload = JSON.stringify({ ...state, isDemo: false }, null, 2);
+    async function fetchCloudJson(token, cfg) {
+      const { url } = getCloudFileUrl(cfg, false);
+      const res = await fetch(url, {
+        headers: { 'Authorization': 'Bearer ' + token },
+        cache: 'no-store'
+      });
+      if (res.status === 404) return { status: 404, data: null };
+      if (!res.ok) throw new Error('OneDrive lekérési hiba: ' + res.status);
+      const data = await res.json();
+      return { status: 200, data };
+    }
 
+    async function uploadStateWithToken(token, dated = false, quiet = false, force = false) {
+      const cfg = loadCloudSettings();
+      const meta = loadSyncMeta();
+      setSyncStatus('syncing');
+
+      let cloudRev = 0;
+      if (!dated) {
+        try {
+          const check = await fetchCloudJson(token, cfg);
+          if (check.status === 200 && check.data && check.data.months) {
+            cloudRev = Number(check.data.rev) || 1;
+            if (!force && cloudRev > meta.baseRev) {
+              setSyncStatus('dirty', 'Ütközés!');
+              openConflictModal(check.data);
+              return false;
+            }
+          }
+        } catch (e) {}
+      }
+
+      const nextRev = dated ? (Number(state.rev) || meta.baseRev || 1) : (Math.max(cloudRev, meta.baseRev) + 1);
+      const nowIso = new Date().toISOString();
+      const dev = getDeviceLabel();
+      const toUpload = { ...state, isDemo: false, rev: nextRev, lastDevice: dev, updatedAt: nowIso };
+      const payload = JSON.stringify(toUpload, null, 2);
+
+      const { url, path } = getCloudFileUrl(cfg, dated);
       const res = await fetch(url, {
         method: 'PUT',
         headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-        body: payload
+        body: payload,
+        keepalive: payload.length < 60000
       });
       if (!res.ok) {
         setSyncStatus('dirty');
         throw new Error('Feltöltési hiba: ' + res.status);
       }
+
+      if (!dated) {
+        state.rev = nextRev;
+        state.updatedAt = nowIso;
+        state.lastDevice = dev;
+        state.isDemo = false;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveSyncMeta({
+          baseRev: nextRev,
+          dirty: false,
+          lastCloudInfo: `${dev} • ${formatShortTime(nowIso)}`
+        });
+      }
       setSyncStatus('synced');
-      if (!quiet) toast(`☁️ Elmentve a OneDrive-ra (${path})!`, 'success');
+      if (!quiet) toast(`☁️ Elmentve a OneDrive-ra (#${nextRev} • ${path})!`, 'success');
+      return true;
     }
 
-    async function odUpload(dated = false) {
+    async function odUpload(dated = false, force = true) {
       try {
         const token = await getMsalToken(false);
-        if (token) await uploadStateWithToken(token, dated, false);
+        if (token) await uploadStateWithToken(token, dated, false, force);
       } catch (e) {
         toast(e.message, 'danger');
       }
@@ -2603,22 +2775,26 @@
         const token = await getMsalToken(false);
         if (!token) return;
         const cfg = loadCloudSettings();
-        const { url, path } = getCloudFileUrl(cfg, false);
         setSyncStatus('syncing');
-        const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
-        if (!res.ok) {
+        const check = await fetchCloudJson(token, cfg);
+        if (check.status === 404 || !check.data || !check.data.months) {
           setSyncStatus('dirty');
-          throw new Error('Nem található a fájl a OneDrive-on (' + path + ')');
+          throw new Error('Nem található érvényes mentés a OneDrive-on.');
         }
-        const data = await res.json();
-        if (!data || !data.months) throw new Error('Érvénytelen mentési fájl');
+        const cData = check.data;
+        const cRev = Number(cData.rev) || 1;
         pushUndo('OneDrive mentés betöltése');
-        state = { ...data, isDemo: false };
+        state = { ...cData, isDemo: false, rev: cRev };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveSyncMeta({
+          baseRev: cRev,
+          dirty: false,
+          lastCloudInfo: `${cData.lastDevice || 'Felhő'} • ${formatShortTime(cData.updatedAt)}`
+        });
         setSyncStatus('synced');
         applyAppearance();
         renderAll();
-        if (!quiet) toast('☁️ Legutóbbi mentés betöltve a OneDrive-ról!', 'success');
+        if (!quiet) toast(`☁️ Betöltve a OneDrive-ról (#${cRev})!`, 'success');
       } catch (e) {
         toast(e.message, 'danger');
       }
@@ -2640,12 +2816,12 @@
         document.getElementById('reloginBanner').classList.remove('visible');
         setSyncStatus('syncing');
 
-        const { url } = getCloudFileUrl(cfg, false);
-        const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
+        const meta = loadSyncMeta();
+        const check = await fetchCloudJson(token, cfg);
 
-        if (res.status === 404) {
+        if (check.status === 404) {
           if (!state.isDemo) {
-            await uploadStateWithToken(token, false, true);
+            await uploadStateWithToken(token, false, true, true);
             toast('☁️ Első mentés feltöltve a OneDrive-ra!', 'success');
           } else {
             setSyncStatus('synced', 'Üres felhő');
@@ -2653,33 +2829,37 @@
           return;
         }
 
-        if (!res.ok) {
-          setSyncStatus('dirty');
-          return;
-        }
-
-        const cloudData = await res.json();
+        const cloudData = check.data;
         if (!cloudData || !cloudData.months) {
           setSyncStatus('dirty');
           return;
         }
 
-        const cloudTime = Date.parse(cloudData.updatedAt || '1970-01-01T00:00:00.000Z');
-        const localTime = state.isDemo ? 0 : Date.parse(state.updatedAt || '1970-01-01T00:00:00.000Z');
+        const cloudRev = Number(cloudData.rev) || 1;
+        const cloudInfo = `${cloudData.lastDevice || 'Felhő'} • ${formatShortTime(cloudData.updatedAt)}`;
 
-        if (cloudTime > localTime + 500) {
-          state = { ...cloudData, isDemo: false };
+        if (state.isDemo || (!meta.dirty && cloudRev > meta.baseRev)) {
+          // A OneDrive verzió újabb és itt nem volt mentetlen szerkesztés -> automatikus betöltés!
+          state = { ...cloudData, isDemo: false, rev: cloudRev };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveSyncMeta({ baseRev: cloudRev, dirty: false, lastCloudInfo: cloudInfo });
           applyAppearance();
           renderAll();
           setSyncStatus('synced');
-          toast('☁️ Legfrissebb mentés automatikusan betöltve!', 'success');
-        } else if (localTime > cloudTime + 500 && !state.isDemo) {
-          await uploadStateWithToken(token, false, true);
-          toast('☁️ Helyi módosítások szinkronizálva a OneDrive-ra!', 'success');
+          toast(`☁️ Frissítve (${cloudData.lastDevice || 'OneDrive'} • #${cloudRev})!`, 'success');
+        } else if (meta.dirty && cloudRev <= meta.baseRev) {
+          // Itt volt módosítás, a felhő közben nem változott -> biztonságos feltöltés!
+          await uploadStateWithToken(token, false, true, true);
+          if (!silent) toast('☁️ Helyi módosítások feltöltve a OneDrive-ra!', 'success');
+        } else if (meta.dirty && cloudRev > meta.baseRev) {
+          // Mindkét helyen változott -> kérdezzük meg a felhasználót, SOHA ne írjuk felül némán!
+          setSyncStatus('dirty', 'Ütközés!');
+          openConflictModal(cloudData);
         } else {
+          // Szinkronban van
+          saveSyncMeta({ baseRev: Math.max(meta.baseRev, cloudRev), dirty: false, lastCloudInfo: cloudInfo });
           setSyncStatus('synced');
-          if (!silent) toast('☁️ Minden naprakész!', 'success');
+          if (!silent) toast(`☁️ Minden naprakész (#${cloudRev})!`, 'success');
         }
       } catch (e) {
         setSyncStatus('dirty');
@@ -2785,6 +2965,7 @@
     loadState();
     applyAppearance();
     renderAll();
+    updateSyncMetaUi();
 
     window.addEventListener('load', () => {
       const pending = getPendingQuickExpense();
@@ -2803,9 +2984,17 @@
     });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'hidden') {
+        clearTimeout(autoUploadTimer);
+        flushDirtyUpload();
+      } else if (document.visibilityState === 'visible') {
         autoSync(true);
       }
+    });
+
+    window.addEventListener('pagehide', () => {
+      clearTimeout(autoUploadTimer);
+      flushDirtyUpload();
     });
   </script>
 </body>
