@@ -140,6 +140,13 @@
       font-weight: 500;
     }
 
+    .month-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .month-bar {
       display: flex;
       align-items: center;
@@ -163,6 +170,22 @@
     body.dark .month-select option {
       background: #1a1230;
       color: #f5f3ff;
+    }
+
+    .cycle-pill {
+      border: 1px dashed var(--border-strong);
+      background: var(--card-soft);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cycle-pill:hover {
+      background: var(--primary-light);
+      border-style: solid;
     }
 
     .actions-bar {
@@ -296,7 +319,6 @@
       font-size: 0.86rem;
     }
 
-    /* Közelgő határidők sáv (#2) */
     .due-banner {
       display: none;
       background: var(--warn-bg);
@@ -521,7 +543,7 @@
       background: var(--card);
       border-radius: 8px;
       padding: 4px 6px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       cursor: pointer;
       color: var(--text-subtle);
       display: inline-flex;
@@ -584,7 +606,6 @@
       font-size: 1rem;
     }
 
-    /* Pénztárca kártya (#8) */
     .wallet-list {
       display: flex;
       flex-direction: column;
@@ -619,7 +640,6 @@
       white-space: nowrap;
     }
 
-    /* Ametiszt Persely (#3) */
     .saving-list {
       display: flex;
       flex-direction: column;
@@ -653,7 +673,6 @@
       font-weight: 700;
     }
 
-    /* Blokk-kereső (#7) */
     .search-bar-wrap {
       display: flex;
       gap: 6px;
@@ -1090,15 +1109,18 @@
         </svg>
         <div>
           <h1>LilaTár</h1>
-          <small>Ametiszt Kiadáskezelő • v3.0</small>
+          <small>Ametiszt Kiadáskezelő • v3.1</small>
         </div>
       </div>
 
-      <div class="month-bar">
-        <button class="btn btn-icon btn-ghost" onclick="stepMonth(-1)" title="Előző hónap">◀</button>
-        <select id="monthSelect" class="month-select" onchange="switchMonth(this.value)"></select>
-        <button class="btn btn-icon btn-ghost" onclick="stepMonth(1)" title="Következő hónap">▶</button>
-        <button class="btn btn-primary" style="padding: 5px 10px; border-radius: 999px;" onclick="openNewMonthModal()">+ Új hónap</button>
+      <div class="month-wrap">
+        <div class="month-bar">
+          <button class="btn btn-icon btn-ghost" onclick="stepMonth(-1)" title="Előző hónap">◀</button>
+          <select id="monthSelect" class="month-select" onchange="switchMonth(this.value)"></select>
+          <button class="btn btn-icon btn-ghost" onclick="stepMonth(1)" title="Következő hónap">▶</button>
+          <button class="btn btn-primary" style="padding: 5px 10px; border-radius: 999px;" onclick="openNewMonthModal()">+ Új hónap</button>
+        </div>
+        <button id="cyclePill" class="cycle-pill" onclick="editPaydayStart()" title="Fizetési ciklus kezdete (kattints a módosításhoz)">📅 márc. 10. – ápr. 9.</button>
       </div>
 
       <div class="actions-bar">
@@ -1129,7 +1151,6 @@
       <ul id="alertList" class="alert-list"></ul>
     </div>
 
-    <!-- #2 Közelgő / lejárt fizetési határidők sáv -->
     <div id="dueBanner" class="due-banner">
       <div class="due-banner-title">⏰ Közelgő / esedékes befizetések</div>
       <ul id="dueList" class="alert-list"></ul>
@@ -1168,7 +1189,6 @@
     </section>
 
     <div class="main-grid">
-      <!-- Bal oszlop: Bevételek + Pénztárcák + Ametiszt Persely -->
       <div class="left-col">
         <section class="panel">
           <div class="panel-header">
@@ -1182,7 +1202,6 @@
           </div>
         </section>
 
-        <!-- #8 Pénztárca bontás -->
         <section class="panel">
           <div class="panel-header" style="cursor:pointer; user-select:none;" onclick="toggleSidePanel('wallets')">
             <h2 class="panel-title">👛 Pénztárcák egyenlege</h2>
@@ -1191,7 +1210,6 @@
           <div id="walletList" class="wallet-list"></div>
         </section>
 
-        <!-- #3 Ametiszt Persely (Megtakarítási célok) -->
         <section class="panel">
           <div class="panel-header">
             <h2 class="panel-title" style="cursor:pointer;" onclick="toggleSidePanel('savings')">
@@ -1206,14 +1224,12 @@
         </section>
       </div>
 
-      <!-- Jobb oszlop: Kiadási kategóriák + #7 Blokk-kereső -->
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">💎 Kiadási kategóriák</h2>
           <button class="btn btn-primary" style="padding:5px 11px; font-size:0.8rem;" onclick="addCategory()">+ Új kategória</button>
         </div>
 
-        <!-- #7 Kereső a rögzített tételekben -->
         <div class="search-bar-wrap">
           <div class="search-input-box">
             <input id="txSearchInp" class="inp" type="text" placeholder="🔍 Keresés tételekben (pl. Lidl, Rossmann)..." oninput="renderSearchResults()" />
@@ -1241,7 +1257,6 @@
     </div>
   </main>
 
-  <!-- Szinkronizálási ütközés modal -->
   <div id="conflictModal" class="modal-backdrop" style="z-index:160;">
     <div class="modal">
       <div class="modal-head">
@@ -1259,7 +1274,6 @@
     </div>
   </div>
 
-  <!-- Számológép modal -->
   <div id="calcModal" class="modal-backdrop" style="z-index:150;">
     <div class="modal calc-modal">
       <div class="modal-head" style="margin-bottom:10px; padding-bottom:8px;">
@@ -1299,7 +1313,6 @@
     </div>
   </div>
 
-  <!-- Gyors kiadás modal -->
   <div id="quickExpModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1342,7 +1355,6 @@
     </div>
   </div>
 
-  <!-- Új hónap modal -->
   <div id="newMonthModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1377,7 +1389,6 @@
     </div>
   </div>
 
-  <!-- OneDrive modal -->
   <div id="cloudModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1451,6 +1462,7 @@
     const PENDING_QE_KEY = 'lilatar_pending_qe_v1';
     const MAX_UNDO = 30;
     const SHADES = ['#4c1d95', '#6d28d9', '#7c3aed', '#8b5cf6', '#a855f7', '#c084fc', '#d946ef', '#ec4899'];
+    const SHORT_MONTHS = ['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'];
     const WALLETS = [
       { id: 'bank', icon: '💳', name: 'Bankszámla' },
       { id: 'cash', icon: '💵', name: 'Készpénz' },
@@ -1529,6 +1541,72 @@
       return WALLETS[(idx + 1) % WALLETS.length].id;
     }
 
+    /* Fizetéstől fizetésig ciklus logika (alapból 10. -> következő hónap 9.) */
+    function getPaydayDay() {
+      const d = state && Number(state.paydayDay);
+      return (d >= 1 && d <= 28) ? d : 10;
+    }
+
+    function daysInMonth(year, month1to12) {
+      return new Date(year, month1to12, 0).getDate();
+    }
+
+    function getCycleBounds(monthKey, payday = getPaydayDay()) {
+      const [y, m] = monthKey.split('-').map(Number);
+      if (payday <= 1) {
+        return {
+          start: new Date(y, m - 1, 1),
+          end: new Date(y, m, 0)
+        };
+      }
+      const startDay = Math.min(payday, daysInMonth(y, m));
+      const ny = m === 12 ? y + 1 : y;
+      const nm = m === 12 ? 1 : m + 1;
+      const endDay = Math.min(payday - 1, daysInMonth(ny, nm));
+      return {
+        start: new Date(y, m - 1, startDay),
+        end: new Date(ny, nm - 1, endDay)
+      };
+    }
+
+    function getDueDateForCycle(monthKey, dueDay, payday = getPaydayDay()) {
+      const [y, m] = monthKey.split('-').map(Number);
+      if (payday <= 1 || dueDay >= payday) {
+        return new Date(y, m - 1, Math.min(dueDay, daysInMonth(y, m)));
+      }
+      const ny = m === 12 ? y + 1 : y;
+      const nm = m === 12 ? 1 : m + 1;
+      return new Date(ny, nm - 1, Math.min(dueDay, daysInMonth(ny, nm)));
+    }
+
+    function formatShortDate(dt) {
+      return `${SHORT_MONTHS[dt.getMonth()]} ${dt.getDate()}.`;
+    }
+
+    function currentCycleMonthKey(payday = 10) {
+      const d = new Date();
+      let y = d.getFullYear();
+      let m = d.getMonth() + 1;
+      if (payday > 1 && d.getDate() < payday) {
+        m -= 1;
+        if (m < 1) { m = 12; y -= 1; }
+      }
+      return `${y}-${String(m).padStart(2, '0')}`;
+    }
+
+    function editPaydayStart() {
+      const cur = getPaydayDay();
+      const ans = prompt('A hónap melyik napjától induljon a fizetési ciklusod? (1–28, pl. 10 = 10-étől következő hó 9-éig):', String(cur));
+      if (ans === null) return;
+      const n = parseInt(ans.trim(), 10);
+      if (isNaN(n) || n < 1 || n > 28) return toast('1 és 28 közötti napot adj meg!', 'danger');
+      pushUndo('Fizetési ciklus napjának módosítása');
+      state.paydayDay = n;
+      saveLocal(true);
+      renderAll();
+      toast(`📅 Fizetési ciklus beállítva: minden hónap ${n}. napjától!`, 'success');
+    }
+
     function getDeviceLabel() {
       return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? '📱 Mobil' : '💻 Számítógép';
     }
@@ -1564,11 +1642,6 @@
       if (meta.lastCloudInfo) parts.push(`Utolsó felhő mentés: ${meta.lastCloudInfo}`);
       if (meta.dirty) parts.push('⚠️ Van még fel nem töltött helyi módosítás');
       el.textContent = parts.join(' • ');
-    }
-
-    function currentMonthKey() {
-      const d = new Date();
-      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
     }
 
     function getBudgetStatus(planned, spent) {
@@ -1749,9 +1822,10 @@
     }
 
     function createDefaultState(asUntouchedDemo = true) {
-      const mKey = currentMonthKey();
+      const mKey = currentCycleMonthKey(10);
       return {
         activeMonth: mKey,
+        paydayDay: 10,
         theme: 'light',
         privacy: false,
         isDemo: asUntouchedDemo,
@@ -1776,8 +1850,8 @@
                 name: 'Kötelező kiadások',
                 collapsed: false,
                 subcategories: [
-                  { id: uid(), name: 'Lakáshitel', planned: 145000, spent: 145000, pinned: true, wallet: 'bank', dueDay: 10, items: [] },
-                  { id: uid(), name: 'Rezsi & Közös költség', planned: 55000, spent: 0, pinned: true, wallet: 'bank', dueDay: 15, items: [] },
+                  { id: uid(), name: 'Lakáshitel', planned: 145000, spent: 145000, pinned: true, wallet: 'bank', dueDay: 15, items: [] },
+                  { id: uid(), name: 'Rezsi & Közös költség', planned: 55000, spent: 0, pinned: true, wallet: 'bank', dueDay: 5, items: [] },
                   { id: uid(), name: 'Internet & Mobil', planned: 18000, spent: 17900, pinned: true, wallet: 'bank', dueDay: 20, items: [] }
                 ]
               },
@@ -1787,8 +1861,8 @@
                 collapsed: false,
                 subcategories: [
                   { id: uid(), name: 'Bevásárlás', planned: 130000, spent: 94200, pinned: true, wallet: 'bank', dueDay: null, items: [
-                    { id: uid(), note: 'Lidl nagybevásárlás', amount: 42000, date: '05.', wallet: 'bank' },
-                    { id: uid(), note: 'Piac & Pékség', amount: 52200, date: '12.', wallet: 'cash' }
+                    { id: uid(), note: 'Lidl nagybevásárlás', amount: 42000, date: '15.', wallet: 'bank' },
+                    { id: uid(), note: 'Piac & Pékség', amount: 52200, date: '22.', wallet: 'cash' }
                   ]},
                   { id: uid(), name: 'Drogéria & Háztartás', planned: 25000, spent: 28400, pinned: true, wallet: 'bank', dueDay: null, items: [] }
                 ]
@@ -2006,6 +2080,7 @@
           if (parsed && parsed.months && Object.keys(parsed.months).length > 0) {
             state = parsed;
             if (!Array.isArray(state.savings)) state.savings = [];
+            if (!state.paydayDay) state.paydayDay = 10;
             if (!state.updatedAt) state.updatedAt = new Date().toISOString();
             if (!state.months[state.activeMonth]) {
               state.activeMonth = Object.keys(state.months).sort().pop();
@@ -2128,6 +2203,8 @@
       const sel = document.getElementById('monthSelect');
       const keys = Object.keys(state.months).sort();
       sel.innerHTML = keys.map(k => `<option value="${k}" ${k === state.activeMonth ? 'selected' : ''}>${formatMonthLabel(k)}</option>`).join('');
+      const b = getCycleBounds(state.activeMonth);
+      document.getElementById('cyclePill').textContent = `📅 ${formatShortDate(b.start)} – ${formatShortDate(b.end)}`;
     }
     function switchMonth(key) { state.activeMonth = key; saveLocal(false); renderAll(); }
     function stepMonth(dir) {
@@ -2229,7 +2306,7 @@
       refreshMetricsOnly();
     }
 
-    /* #3 Ametiszt Persely (Megtakarítási célok) */
+    /* Ametiszt Persely */
     function renderSavings() {
       if (!Array.isArray(state.savings)) state.savings = [];
       const list = document.getElementById('savingList');
@@ -2358,7 +2435,7 @@
       renderSavings();
     }
 
-    /* #7 Blokk-kereső */
+    /* Blokk-kereső */
     function toggleSearchScope() {
       searchAllMonths = !searchAllMonths;
       const btn = document.getElementById('searchScopeBtn');
@@ -2538,7 +2615,9 @@
       const sub = findSub(catId, subId);
       if (!sub) return;
       const cur = sub.dueDay ? String(sub.dueDay) : '';
-      const ans = prompt(`„${sub.name}” — a hónap melyik napjáig esedékes? (1–31, hagyd üresen a törléshez):`, cur);
+      const pd = getPaydayDay();
+      const hint = pd > 1 ? `(${pd}–31 = aktuális hó, 1–${pd - 1} = következő hó; üres = törlés)` : '(1–31; üres = törlés)';
+      const ans = prompt(`„${sub.name}” fizetési határidő napja ${hint}:`, cur);
       if (ans === null) return;
       const trimmed = ans.trim();
       pushUndo('Határidő módosítása');
@@ -2611,14 +2690,25 @@
       renderSearchResults();
     }
 
+    /* Ciklus-alapú határidő-számítás (hónapfordulón átívelve!) */
     function getDueState(sub) {
       if (!sub.dueDay || sub.spent > 0 || sub.planned <= 0) return null;
-      if (state.activeMonth !== currentMonthKey()) return null;
-      const today = new Date().getDate();
-      const diff = sub.dueDay - today;
-      if (diff < 0) return { kind: 'late', text: `🔴 Lejárt határidő (${sub.dueDay}-ig): <strong>${escapeHtml(sub.name)}</strong> (${formatFt(sub.planned)})` };
-      if (diff === 0) return { kind: 'soon', text: `⏰ Ma esedékes (${sub.dueDay}-ig): <strong>${escapeHtml(sub.name)}</strong> (${formatFt(sub.planned)})` };
-      if (diff <= 3) return { kind: 'soon', text: `⏰ ${diff} nap múlva esedékes (${sub.dueDay}-ig): <strong>${escapeHtml(sub.name)}</strong> (${formatFt(sub.planned)})` };
+      const bounds = getCycleBounds(state.activeMonth);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Csak akkor figyelmeztet, ha a mai nap a ciklus közelében van (3 nappal előtte – 7 nappal utána)
+      const msDay = 86400000;
+      if (today.getTime() < bounds.start.getTime() - 3 * msDay) return null;
+      if (today.getTime() > bounds.end.getTime() + 7 * msDay) return null;
+
+      const dueDate = getDueDateForCycle(state.activeMonth, sub.dueDay);
+      const diff = Math.round((dueDate.getTime() - today.getTime()) / msDay);
+      const labelDate = formatShortDate(dueDate);
+
+      if (diff < 0) return { kind: 'late', diff, text: `🔴 Lejárt határidő (${labelDate}): <strong>${escapeHtml(sub.name)}</strong> (${formatFt(sub.planned)})` };
+      if (diff === 0) return { kind: 'soon', diff, text: `⏰ Ma esedékes (${labelDate}): <strong>${escapeHtml(sub.name)}</strong> (${formatFt(sub.planned)})` };
+      if (diff <= 3) return { kind: 'soon', diff, text: `⏰ ${diff} nap múlva esedékes (${labelDate}): <strong>${escapeHtml(sub.name)}</strong> (${formatFt(sub.planned)})` };
       return null;
     }
 
@@ -2684,6 +2774,7 @@
                   const st = getBudgetStatus(sub.planned, sub.spent);
                   const w = walletById(sub.wallet);
                   const due = getDueState(sub);
+                  const dueLabel = sub.dueDay ? formatShortDate(getDueDateForCycle(state.activeMonth, sub.dueDay)) : '';
                   const dueCls = due ? (due.kind === 'late' ? 'due-late' : 'due-soon') : (sub.dueDay ? 'active' : '');
                   const drawerOpen = openDrawers.has(sub.id);
                   const itemCount = (sub.items || []).length;
@@ -2699,8 +2790,8 @@
                         </div>
                         <div class="row-tools">
                           <button class="mini-tag-btn" type="button" onclick="cycleSubWallet('${cat.id}','${sub.id}')" title="Pénztárca: ${w.name} (kattints a váltáshoz)">${w.icon}</button>
-                          <button class="mini-tag-btn ${dueCls}" type="button" onclick="editSubDueDay('${cat.id}','${sub.id}')" title="Fizetési határidő napja (1–31)">
-                            📅${sub.dueDay ? ` ${sub.dueDay}-ig` : ''}
+                          <button class="mini-tag-btn ${dueCls}" type="button" onclick="editSubDueDay('${cat.id}','${sub.id}')" title="Fizetési határidő (kattints a módosításhoz)">
+                            📅${dueLabel ? ` ${dueLabel}` : ''}
                           </button>
                           <button class="pin-btn ${sub.pinned ? 'pinned' : ''}" onclick="togglePin('${cat.id}', '${sub.id}')" title="Rögzített tervezet: új hónapnál áthúzódik">
                             📌 <span class="btn-text-hide">${sub.pinned ? 'Rögzítve' : 'Egyszeri'}</span>
@@ -2795,7 +2886,7 @@
       let totalPlanned = 0;
       let totalSpent = 0;
       const alerts = [];
-      const dueAlerts = [];
+      const dueItems = [];
       const catBreakdown = [];
 
       const walletStats = {};
@@ -2842,7 +2933,6 @@
           const pct = sub.planned > 0 ? Math.min(100, (sub.spent / sub.planned) * 100) : (sub.spent > 0 ? 100 : 0);
           const st = getBudgetStatus(sub.planned, sub.spent);
 
-          // Pénztárca elköltés számítása
           const subWid = walletById(sub.wallet).id;
           const items = Array.isArray(sub.items) ? sub.items : [];
           if (items.length > 0) {
@@ -2859,9 +2949,8 @@
             walletStats[subWid].spent += (Number(sub.spent) || 0);
           }
 
-          // Határidő ellenőrzése (#2)
           const due = getDueState(sub);
-          if (due) dueAlerts.push(due.text);
+          if (due) dueItems.push(due);
 
           const subCard = document.querySelector(`[data-sub-card="${sub.id}"]`);
           if (subCard) subCard.classList.toggle('over-budget', st === 'over');
@@ -2892,7 +2981,6 @@
         catBreakdown.push({ name: cat.name || 'Névtelen', val: Math.max(catSpent, catPlanned), spent: catSpent, color: SHADES[idx % SHADES.length] });
       });
 
-      // #8 Pénztárcák egyenlege frissítése
       const wListEl = document.getElementById('walletList');
       const activeWallets = WALLETS.filter(w => w.id === 'bank' || walletStats[w.id].income > 0 || walletStats[w.id].spent > 0);
       wListEl.innerHTML = activeWallets.map(w => {
@@ -2909,12 +2997,12 @@
         `;
       }).join('');
 
-      // #2 Közelgő határidők sáv
+      dueItems.sort((a, b) => a.diff - b.diff);
       const dueBanner = document.getElementById('dueBanner');
       const dueList = document.getElementById('dueList');
-      if (dueAlerts.length > 0) {
+      if (dueItems.length > 0) {
         dueBanner.classList.add('visible');
-        dueList.innerHTML = dueAlerts.map(d => `<li>${d}</li>`).join('');
+        dueList.innerHTML = dueItems.map(d => `<li>${d.text}</li>`).join('');
       } else {
         dueBanner.classList.remove('visible');
       }
@@ -2978,6 +3066,7 @@
 
     function updateNewMonthPreview() {
       const srcKey = document.getElementById('newMonthSource').value;
+      const targetKey = document.getElementById('newMonthTarget').value;
       const onlyPinned = document.getElementById('onlyPinnedSubs').checked;
       const src = state.months[srcKey];
       if (!src) return;
@@ -2986,8 +3075,13 @@
         const list = onlyPinned ? c.subcategories.filter(s => s.pinned) : c.subcategories;
         if (list.length > 0) { catCnt++; subCnt += list.length; }
       });
+      let rangeTxt = '';
+      if (targetKey && targetKey.includes('-')) {
+        const b = getCycleBounds(targetKey);
+        rangeTxt = ` Időszak: <strong>${formatShortDate(b.start)} – ${formatShortDate(b.end)}</strong>.`;
+      }
       document.getElementById('newMonthPreview').innerHTML =
-        `Áthúzásra kerül: <strong>${src.incomes.length} bevételi sor</strong>, <strong>${catCnt} kategória</strong> és <strong>${subCnt} alkategória</strong> tervezett kerete (pénztárcával és határidővel, 0 Ft elköltött értékkel).`;
+        `Áthúzásra kerül: <strong>${src.incomes.length} bevételi sor</strong>, <strong>${catCnt} kategória</strong> és <strong>${subCnt} alkategória</strong> tervezett kerete (pénztárcával és határidővel, 0 Ft elköltött értékkel).${rangeTxt}`;
     }
 
     function confirmNewMonth() {
@@ -3059,6 +3153,7 @@
         const cRev = Number(cData.rev) || 1;
         state = { ...cData, isDemo: false, rev: cRev };
         if (!Array.isArray(state.savings)) state.savings = [];
+        if (!state.paydayDay) state.paydayDay = 10;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         saveSyncMeta({ baseRev: cRev, dirty: false, lastCloudInfo: `${cData.lastDevice || 'Felhő'} • ${formatShortTime(cData.updatedAt)}` });
         setSyncStatus('synced');
@@ -3247,6 +3342,7 @@
         pushUndo('OneDrive mentés betöltése');
         state = { ...cData, isDemo: false, rev: cRev };
         if (!Array.isArray(state.savings)) state.savings = [];
+        if (!state.paydayDay) state.paydayDay = 10;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         saveSyncMeta({ baseRev: cRev, dirty: false, lastCloudInfo: `${cData.lastDevice || 'Felhő'} • ${formatShortTime(cData.updatedAt)}` });
         setSyncStatus('synced');
@@ -3294,6 +3390,7 @@
         if (state.isDemo || (!meta.dirty && cloudRev > meta.baseRev)) {
           state = { ...cloudData, isDemo: false, rev: cloudRev };
           if (!Array.isArray(state.savings)) state.savings = [];
+          if (!state.paydayDay) state.paydayDay = 10;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           saveSyncMeta({ baseRev: cloudRev, dirty: false, lastCloudInfo: cloudInfo });
           applyAppearance();
@@ -3352,6 +3449,7 @@
           pushUndo('Fájl betöltése');
           state = { ...data, isDemo: false };
           if (!Array.isArray(state.savings)) state.savings = [];
+          if (!state.paydayDay) state.paydayDay = 10;
           saveLocal(true);
           applyAppearance();
           renderAll();
@@ -3368,7 +3466,8 @@
       const rows = [['Típus', 'Kategória', 'Alkategória', 'Pénztárca', 'Határidő', 'Tervezett (Ft)', 'Elköltve (Ft)', 'Hátralévő (Ft)', 'Rögzített']];
       m.incomes.forEach(i => rows.push(['Bevétel', 'Bevétel', i.name, walletById(i.wallet).name, '', i.amount, i.amount, 0, 'Igen']));
       m.categories.forEach(c => c.subcategories.forEach(s => {
-        rows.push(['Kiadás', c.name, s.name, walletById(s.wallet).name, s.dueDay ? `${s.dueDay}-ig` : '', s.planned, s.spent, s.planned - s.spent, s.pinned ? 'Igen' : 'Nem']);
+        const dLbl = s.dueDay ? formatShortDate(getDueDateForCycle(state.activeMonth, s.dueDay)) : '';
+        rows.push(['Kiadás', c.name, s.name, walletById(s.wallet).name, dLbl, s.planned, s.spent, s.planned - s.spent, s.pinned ? 'Igen' : 'Nem']);
       }));
       const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
