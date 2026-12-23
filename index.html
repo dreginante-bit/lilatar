@@ -372,6 +372,32 @@
       font-size: 0.78rem;
       color: var(--text-subtle);
     }
+    .kpi-split-box {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.75rem;
+    }
+    .kpi-split-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-split-divider {
+      margin: 6px 0 4px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
     .text-success { color: var(--success) !important; }
     .text-warn { color: var(--warn) !important; }
     .text-danger { color: var(--danger) !important; }
@@ -630,7 +656,6 @@
       white-space: nowrap;
     }
 
-    /* Külön folyószámlahitel doboz */
     .overdraft-box {
       margin-top: 4px;
       border: 1.5px dashed var(--border-strong);
@@ -1099,6 +1124,7 @@
     }
     @media (max-width: 560px) {
       .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .kpi-balance-card { grid-column: 1 / -1; }
       .kpi-value { font-size: 1.1rem; }
       .sub-grid { grid-template-columns: 1fr; gap: 6px; }
       .income-row { grid-template-columns: auto 1fr 118px auto; }
@@ -1128,7 +1154,7 @@
         </svg>
         <div>
           <h1>LilaTár</h1>
-          <small>Ametiszt Kiadáskezelő • v3.1</small>
+          <small>Ametiszt Kiadáskezelő • v3.2</small>
         </div>
       </div>
 
@@ -1191,10 +1217,16 @@
         <div id="kpiSpent" class="kpi-value money-val">0 Ft</div>
         <div id="kpiSpentSub" class="kpi-sub">Keret 0%-a felhasználva</div>
       </div>
-      <div class="kpi-card">
+      <div class="kpi-card kpi-balance-card">
         <div class="kpi-label">Havi szabad egyenleg</div>
         <div id="kpiBalance" class="kpi-value money-val">0 Ft</div>
-        <div id="kpiBalanceSub" class="kpi-sub">Tervezett keret után: 0 Ft</div>
+        <div id="kpiBalanceActualSplit" class="kpi-split-box"></div>
+        <div class="kpi-split-divider">
+          <span>Tervezett keret után:</span>
+          <span id="kpiPlannedBalVal" class="money-val">0 Ft</span>
+        </div>
+        <div id="kpiBalancePlannedSplit" class="kpi-split-box"></div>
+        <div id="kpiBalanceExtraNote" class="kpi-sub" style="margin-top:4px; display:none;"></div>
       </div>
     </section>
 
@@ -1221,7 +1253,6 @@
           </div>
         </section>
 
-        <!-- Pénztárcák + Külön Folyószámlahitel keret -->
         <section class="panel">
           <div class="panel-header" style="cursor:pointer; user-select:none;" onclick="toggleSidePanel('wallets')">
             <h2 class="panel-title">👛 Pénztárcák egyenlege</h2>
@@ -1233,7 +1264,6 @@
           </div>
         </section>
 
-        <!-- Ametiszt Persely + Kártyás átvezetés -->
         <section class="panel">
           <div class="panel-header">
             <h2 class="panel-title" style="cursor:pointer;" onclick="toggleSidePanel('savings')">
@@ -1284,7 +1314,6 @@
     </div>
   </main>
 
-  <!-- Átvezetés Kártya <-> Persely modal -->
   <div id="transferModal" class="modal-backdrop">
     <div class="modal" style="max-width:440px;">
       <div class="modal-head">
@@ -1319,7 +1348,6 @@
     </div>
   </div>
 
-  <!-- Szinkronizálási ütközés modal -->
   <div id="conflictModal" class="modal-backdrop" style="z-index:160;">
     <div class="modal">
       <div class="modal-head">
@@ -1337,7 +1365,6 @@
     </div>
   </div>
 
-  <!-- Számológép modal -->
   <div id="calcModal" class="modal-backdrop" style="z-index:150;">
     <div class="modal calc-modal">
       <div class="modal-head" style="margin-bottom:10px; padding-bottom:8px;">
@@ -1377,7 +1404,6 @@
     </div>
   </div>
 
-  <!-- Gyors kiadás modal (több értesítés várólistával) -->
   <div id="quickExpModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1420,7 +1446,6 @@
     </div>
   </div>
 
-  <!-- Új hónap modal -->
   <div id="newMonthModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1455,7 +1480,6 @@
     </div>
   </div>
 
-  <!-- OneDrive & Beállítások modal -->
   <div id="cloudModal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1633,7 +1657,6 @@
       catch { return iso; }
     }
 
-    /* Fizetéstől fizetésig ciklus-számítás (alapértelmezett: 10-től 9-ig) */
     function getPaydayDay() {
       const d = parseInt(state && state.paydayDay, 10);
       return (d >= 1 && d <= 28) ? d : 10;
@@ -2038,7 +2061,6 @@
       return Math.max(0, Math.round(Number(s) || 0));
     }
 
-    /* Több push értesítés várólista kezelése (|| elválasztóval) */
     function loadPendingQueue() {
       try {
         const raw = sessionStorage.getItem(PENDING_QUEUE_KEY);
@@ -2161,12 +2183,8 @@
         const q = loadPendingQueue();
         q.shift();
         savePendingQueue(q);
-        if (q.length > 0) {
-          setTimeout(() => openNextInQueue(), 120);
-        } else {
-          isProcessingQueueItem = false;
-          currentQueueTotal = 0;
-        }
+        if (q.length > 0) setTimeout(() => openNextInQueue(), 120);
+        else { isProcessingQueueItem = false; currentQueueTotal = 0; }
       }
     }
 
@@ -2366,7 +2384,6 @@
       applyFn(val);
     }
 
-    /* Bevételek */
     function renderIncomes() {
       const m = getActiveMonth();
       const list = document.getElementById('incomeList');
@@ -2442,7 +2459,6 @@
       refreshMetricsOnly();
     }
 
-    /* Ametiszt Persely + Átvezetések */
     function renderSavings() {
       if (!Array.isArray(state.savings)) state.savings = [];
       const list = document.getElementById('savingList');
@@ -2505,7 +2521,6 @@
         }).join('');
       }
 
-      // Aktuális hónap átvezetései
       const m = getActiveMonth();
       const transfers = Array.isArray(m.transfers) ? m.transfers : [];
       const trBox = document.getElementById('transfersListBox');
@@ -2554,25 +2569,14 @@
       }
 
       pushUndo('Persely átvezetés');
-      if (dir === 'from_saving') {
-        sv.saved = Math.max(0, (Number(sv.saved) || 0) - amount);
-      } else {
-        sv.saved = (Number(sv.saved) || 0) + amount;
-      }
+      if (dir === 'from_saving') sv.saved = Math.max(0, (Number(sv.saved) || 0) - amount);
+      else sv.saved = (Number(sv.saved) || 0) + amount;
 
       if (dir !== 'only_saving') {
         const m = getActiveMonth();
         if (!Array.isArray(m.transfers)) m.transfers = [];
         const day = String(new Date().getDate()).padStart(2, '0') + '.';
-        m.transfers.push({
-          id: uid(),
-          date: day,
-          savingId: sv.id,
-          savingName: sv.name,
-          wallet,
-          dir,
-          amount
-        });
+        m.transfers.push({ id: uid(), date: day, savingId: sv.id, savingName: sv.name, wallet, dir, amount });
       }
 
       saveLocal(true);
@@ -2651,7 +2655,6 @@
       renderSavings();
     }
 
-    /* Blokk-kereső */
     function toggleSearchScope() {
       searchAllMonths = !searchAllMonths;
       const btn = document.getElementById('searchScopeBtn');
@@ -2705,7 +2708,6 @@
         `).join('');
     }
 
-    /* Kategóriák & Alkategóriák */
     function setFilter(f, btn) {
       activeFilter = f;
       document.querySelectorAll('.filter-pills .pill').forEach(p => p.classList.remove('active'));
@@ -3060,6 +3062,32 @@
       }).join('');
     }
 
+    function renderSplitLines(bankVal, cashVal, odLimit) {
+      const usedOd = bankVal < 0 ? Math.abs(bankVal) : 0;
+      const remOd = Math.max(0, odLimit - usedOd);
+      const odCls = odLimit <= 0
+        ? 'text-muted-soft'
+        : (usedOd > odLimit ? 'text-danger' : usedOd > 0 ? 'text-warn' : 'text-muted-soft');
+      const odTxt = odLimit <= 0
+        ? '0 Ft'
+        : (usedOd > 0 ? `${formatFt(remOd)} / ${formatFt(odLimit)}` : formatFt(odLimit));
+
+      return `
+        <div class="kpi-split-row">
+          <span class="text-muted-soft">💳 Kártya:</span>
+          <strong class="money-val ${bankVal < 0 ? 'text-danger' : 'text-success'}">${formatFt(bankVal)}</strong>
+        </div>
+        <div class="kpi-split-row">
+          <span class="text-muted-soft">💵 Készpénz:</span>
+          <strong class="money-val ${cashVal < 0 ? 'text-danger' : 'text-success'}">${formatFt(cashVal)}</strong>
+        </div>
+        <div class="kpi-split-row">
+          <span class="text-muted-soft">🛡️ Hitelkeret:</span>
+          <strong class="money-val ${odCls}">${odTxt}</strong>
+        </div>
+      `;
+    }
+
     function refreshMetricsOnly() {
       const m = getActiveMonth();
       const totalIncome = m.incomes.reduce((a, i) => a + (Number(i.amount) || 0), 0);
@@ -3070,13 +3098,12 @@
       const catBreakdown = [];
 
       const walletStats = {};
-      WALLETS.forEach(w => { walletStats[w.id] = { income: 0, spent: 0, transferOut: 0 }; });
+      WALLETS.forEach(w => { walletStats[w.id] = { income: 0, spent: 0, planned: 0, transferOut: 0 }; });
       m.incomes.forEach(i => {
         const wid = walletById(i.wallet).id;
         walletStats[wid].income += (Number(i.amount) || 0);
       });
 
-      // Havi persely-átvezetések elszámolása a pénztárcáknál és a szabad egyenlegnél
       let netToSavings = 0;
       (m.transfers || []).forEach(tr => {
         const wid = walletById(tr.wallet).id;
@@ -3128,6 +3155,8 @@
           const st = getBudgetStatus(sub.planned, sub.spent);
 
           const subWid = walletById(sub.wallet).id;
+          walletStats[subWid].planned += (Number(sub.planned) || 0);
+
           const items = Array.isArray(sub.items) ? sub.items : [];
           if (items.length > 0) {
             let itemsSum = 0;
@@ -3175,7 +3204,6 @@
         catBreakdown.push({ name: cat.name || 'Névtelen', val: Math.max(catSpent, catPlanned), spent: catSpent, color: SHADES[idx % SHADES.length] });
       });
 
-      // Pénztárcák frissítése
       const wListEl = document.getElementById('walletList');
       const activeWallets = WALLETS.filter(w => w.id === 'bank' || walletStats[w.id].income > 0 || walletStats[w.id].spent > 0 || walletStats[w.id].transferOut !== 0);
       wListEl.innerHTML = activeWallets.map(w => {
@@ -3193,12 +3221,14 @@
         `;
       }).join('');
 
-      // Külön Folyószámlahitel keret doboz (soha nem keveredik a saját pénzzel!)
       const odLimit = Math.max(0, Number(state.overdraftLimit) || 0);
-      const bankBal = walletStats.bank.income - walletStats.bank.spent - walletStats.bank.transferOut;
+      const bankActual = walletStats.bank.income - walletStats.bank.spent - walletStats.bank.transferOut;
+      const cashActual = walletStats.cash.income - walletStats.cash.spent - walletStats.cash.transferOut;
+      const bankPlannedBal = walletStats.bank.income - walletStats.bank.planned - walletStats.bank.transferOut;
+      const cashPlannedBal = walletStats.cash.income - walletStats.cash.planned - walletStats.cash.transferOut;
+
       const odBox = document.getElementById('overdraftBox');
       odBox.classList.remove('used', 'over');
-
       if (odLimit <= 0) {
         odBox.innerHTML = `
           <div class="overdraft-top">
@@ -3207,9 +3237,9 @@
           </div>
         `;
       } else {
-        const used = bankBal < 0 ? Math.abs(bankBal) : 0;
+        const used = bankActual < 0 ? Math.abs(bankActual) : 0;
         const remainingOd = Math.max(0, odLimit - used);
-        const bankAppVisible = bankBal + odLimit;
+        const bankAppVisible = bankActual + odLimit;
         if (used > odLimit) odBox.classList.add('over');
         else if (used > 0) odBox.classList.add('used');
 
@@ -3259,9 +3289,22 @@
       const balEl = document.getElementById('kpiBalance');
       balEl.textContent = formatFt(actualBalance);
       balEl.className = 'kpi-value money-val ' + (actualBalance < 0 ? 'text-danger' : 'text-success');
-      document.getElementById('kpiBalanceSub').textContent = netToSavings !== 0
-        ? `Keret után: ${formatFt(plannedBalance)} • Perselybe: ${formatFt(netToSavings)}`
-        : `Tervezett keret után: ${formatFt(plannedBalance)}`;
+
+      document.getElementById('kpiBalanceActualSplit').innerHTML = renderSplitLines(bankActual, cashActual, odLimit);
+
+      const plannedBalEl = document.getElementById('kpiPlannedBalVal');
+      plannedBalEl.textContent = formatFt(plannedBalance);
+      plannedBalEl.className = 'money-val ' + (plannedBalance < 0 ? 'text-danger' : 'text-success');
+
+      document.getElementById('kpiBalancePlannedSplit').innerHTML = renderSplitLines(bankPlannedBal, cashPlannedBal, odLimit);
+
+      const extraNote = document.getElementById('kpiBalanceExtraNote');
+      if (netToSavings !== 0) {
+        extraNote.style.display = 'block';
+        extraNote.textContent = `💎 Perselybe átvezetve: ${formatFt(netToSavings)}`;
+      } else {
+        extraNote.style.display = 'none';
+      }
 
       if (totalSpent > totalIncome && totalIncome > 0) {
         alerts.unshift(`<strong>Teljes havi kiadás</strong> meghaladja a bevételt ${formatFt(totalSpent - totalIncome)} összeggel!`);
